@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="is-stuck">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>收藏夹 · 浑南区校企融合平台</title>
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  .fv-page { background: #F7F8FA; min-height: 100vh; }
+  .fv-page .topbar { padding: 0 var(--pad-x, 32px); --nav-fg: var(--ink); }
+  /* 顶栏纯白，与编辑器一致 */
+  .fv-page .topbar-glass {
+    background: #fff;
+    border-bottom: 1px solid rgba(13,26,36,.09);
+  }
+  .fv-page .brand__name { color: var(--ink); }
+
+  /* ---------- 顶栏右侧工具区（与项目中心一致） ---------- */
+  .appbar { margin-left: auto; display: flex; align-items: center; gap: 6px; position: relative; }
+  .ibtn {
+    position: relative; width: 38px; height: 38px; flex: none;
+    border: 1px solid #CDD5DB; border-radius: 10px;
+    background: #fff; cursor: pointer;
+    display: grid; place-items: center; color: var(--ink);
+    transition: background .18s ease, border-color .18s ease, transform .18s var(--ease-out);
+  }
+  .ibtn:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .ibtn:active { transform: scale(.95); }
+  .ibtn svg { width: 18px; height: 18px; }
+  .ibtn.is-on svg path { fill: rgba(13,26,36,.14); }
+  .ibtn.is-on { border-color: rgba(13,26,36,.42); }
+  .ibtn__dot {
+    position: absolute; top: 8px; right: 8px;
+    width: 6px; height: 6px; border-radius: 50%;
+    background: #F26B5E; border: 1.5px solid #fff;
+  }
+  .pop {
+    position: absolute; top: 46px; right: 6px; width: 276px; z-index: 70;
+    padding: 8px; border-radius: 16px;
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 26px 50px -26px rgba(9,20,31,.55);
+    animation: popIn .24s var(--ease-out) both;
+  }
+  .pop[hidden] { display: none; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+  .pop__h { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 10px; font-size: 12px; color: var(--ink-4); }
+  .pop__h b { font-size: 12.5px; color: var(--ink); font-weight: 650; }
+  .pop__row { display: flex; gap: 10px; padding: 10px; border-radius: 11px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); transition: background .18s ease; }
+  .pop__row:hover { background: rgba(13,26,36,.04); }
+  .pop__row i { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--ink); }
+  .pop__row i.gray { background: #C6D1DA; }
+  .pop__row span { display: block; font-size: 11px; color: var(--ink-4); margin-top: 3px; }
+
+  .avatar {
+    flex: none; width: 38px; height: 38px; margin-left: 2px;
+    border: 1px solid #CDD5DB; border-radius: 50%; cursor: pointer;
+    padding: 0; overflow: hidden; background: #fff;
+    transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+  .avatar:hover { border-color: #9FB0BD; transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(9,20,31,.5); }
+
+  /* ---------- 主体 ---------- */
+  .fv-wrap { max-width: 1080px; margin: 0 auto; padding: 96px 32px 60px; }
+  .fv-head { padding-bottom: 22px; border-bottom: 1px solid rgba(13,26,36,.08); }
+  .fv-head h1 { margin: 0; font-size: 26px; letter-spacing: -.03em; font-weight: 700; }
+  .fv-head p { margin: 9px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink-3); }
+
+  .fv-grid { margin-top: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(238px, 1fr)); gap: 14px; }
+  .fv-card {
+    position: relative; display: block;
+    padding: 18px 18px 16px; border-radius: 16px;
+    background: #fff; border: 1px solid rgba(13,26,36,.09);
+    color: inherit; text-decoration: none;
+    transition: transform .26s var(--ease-out), border-color .22s ease, box-shadow .28s ease;
+  }
+  .fv-card:hover { transform: translateY(-2px); border-color: rgba(13,26,36,.24); box-shadow: 0 18px 32px -26px rgba(9,20,31,.55); }
+  .fv-card__tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 10px; border-radius: 999px;
+    font-size: 10.5px; font-weight: 600; letter-spacing: .04em;
+    color: var(--ink-2); background: #F1F4F6;
+  }
+  .fv-card__tag svg { width: 11px; height: 11px; }
+  .fv-card__tag--demand { color: #fff; background: var(--ink); }
+  .fv-card__t { margin: 12px 0 0; font-size: 14.5px; line-height: 1.5; letter-spacing: -.012em; font-weight: 650; color: var(--ink); }
+  .fv-card__m { margin: 8px 0 0; font-size: 11.5px; color: var(--ink-4); }
+  .fv-card__x {
+    position: absolute; right: 10px; top: 10px;
+    width: 26px; height: 26px; border-radius: 8px; border: 0; cursor: pointer;
+    display: grid; place-items: center; color: var(--ink-4);
+    background: transparent; opacity: 0;
+    transition: opacity .18s ease, background .18s ease, color .18s ease;
+  }
+  .fv-card:hover .fv-card__x { opacity: 1; }
+  .fv-card__x:hover { background: rgba(13,26,36,.07); color: var(--ink); }
+  .fv-card__x svg { width: 11px; height: 11px; }
+
+  .fv-empty {
+    margin-top: 24px; padding: 42px 24px; border-radius: 18px;
+    border: 1px dashed rgba(13,26,36,.16); text-align: center;
+    color: var(--ink-3); font-size: 13px; line-height: 1.8;
+    background: rgba(255,255,255,.5);
+  }
+  .fv-empty a { color: var(--ink); font-weight: 600; }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 700px) {
+    .fv-wrap { padding: 88px 20px 48px; }
+    .fv-head h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body class="fv-page">
+
+<header class="topbar">
+  <div class="topbar-glass">
+    <div class="nav">
+      <a class="brand" href="index.html">
+        <span class="brand__name">浑南校企融合平台</span>
+      </a>
+
+      <div class="appbar">
+        <button class="ibtn is-on" type="button" id="wishBtn" aria-label="收藏夹" title="收藏夹">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 3.4h9.2a.8.8 0 01.8.8v12l-5.4-3.6-5.4 3.6v-12a.8.8 0 01.8-.8z"/></svg>
+        </button>
+        <button class="ibtn" type="button" id="bellBtn" aria-label="通知" aria-expanded="false">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.4a4 4 0 118 0c0 3.1 1.1 4.6 1.6 5.2.3.4 0 .9-.5.9H4.9c-.5 0-.8-.5-.5-.9.5-.6 1.6-2.1 1.6-5.2z"/><path d="M8.2 16.6a2 2 0 003.6 0"/></svg>
+          <i class="ibtn__dot"></i>
+        </button>
+        <a class="avatar" href="profile.html" aria-label="个人中心" title="个人中心">
+          <img src="assets/avatar.jpg" alt="头像" />
+        </a>
+
+        <div class="pop" id="bellPop" hidden>
+          <div class="pop__h"><b>通知</b><span>全部已读</span></div>
+          <div class="pop__row"><i></i><div>「铸件缺陷检测」有 2 个团队认领<span>10 分钟前</span></div></div>
+          <div class="pop__row"><i></i><div>你的成果已通过编码归类<span>2 小时前</span></div></div>
+          <div class="pop__row"><i class="gray"></i><div>平台将于本周五 22:00 维护<span>昨天</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="fv-wrap">
+  <div class="fv-head">
+    <h1>收藏夹</h1>
+    <p>在详情页点收藏的内容会存在这里，只保存在你自己的设备上。</p>
+  </div>
+
+  <div class="fv-grid" id="fvGrid"></div>
+
+  <div class="fv-empty" id="fvEmpty" hidden>
+    还没有收藏的内容。去 <a href="projects.html">项目中心</a> 看看，在详情页点右上角的收藏即可加进来。
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite" style="position:fixed;left:50%;bottom:34px;z-index:100;transform:translate(-50%,14px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:9px;padding:12px 20px;border-radius:999px;font-size:13px;color:#fff;background:rgba(15,30,42,.92);transition:opacity .3s ease,transform .34s var(--ease-out);">
+  <span id="toastText">已提交</span>
+</div>
+
+<script src="config.js"></script>
+<script src="api-bridge.js"></script>
+<script>
+  var toastEl = document.getElementById('toast');
+  var toastTxt = document.getElementById('toastText');
+  function toast(msg, ms) {
+    toastTxt.textContent = msg;
+    toastEl.style.opacity = '1';
+    toastEl.style.transform = 'translate(-50%, 0)';
+    window.clearTimeout(window.__tt);
+    window.__tt = window.setTimeout(function () {
+      toastEl.style.opacity = '0';
+      toastEl.style.transform = 'translate(-50%, 14px)';
+    }, ms || 2200);
+  }
+
+  /* ---------- 收藏数据：详情页写入，这里读取 ---------- */
+  var SAMPLES = [
+    { title: '铸件表面缺陷视觉检测', href: 'detail.html', kind: '需求', time: '示例' },
+    { title: '星宇慧聚 · 羽毛球训练系统方案', href: 'detail.html', kind: '案例', time: '示例' }
+  ];
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem('qn_favs')) || []; } catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem('qn_favs', JSON.stringify(list)); } catch (e) {}
+  }
+
+  var grid = document.getElementById('fvGrid');
+  var empty = document.getElementById('fvEmpty');
+
+  function render() {
+    var list = load();
+    var items = list.length ? list : SAMPLES;
+    grid.innerHTML = '';
+    items.forEach(function (f) {
+      var a = document.createElement('a');
+      a.className = 'fv-card';
+      a.href = f.href || 'detail.html';
+      a.innerHTML =
+        '<span class="fv-card__tag' + (f.kind === '案例' ? '' : ' fv-card__tag--demand') + '">' +
+          '<svg viewBox="0 0 20 20" fill="currentColor"><path d="M5.4 3.4h9.2a.8.8 0 01.8.8v12l-5.4-3.6-5.4 3.6v-12a.8.8 0 01.8-.8z"/></svg>' +
+          (f.kind || '收藏') +
+        '</span>' +
+        '<p class="fv-card__t"></p>' +
+        '<p class="fv-card__m">收藏于 ' + (f.time || '—') + '</p>' +
+        '<button class="fv-card__x" type="button" aria-label="移出收藏夹">' +
+          '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg>' +
+        '</button>';
+      a.querySelector('.fv-card__t').textContent = f.title || '未命名';
+      a.querySelector('.fv-card__x').addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (list.length) {
+          save(list.filter(function (x) { return x.href !== f.href; }));
+          toast('已移出收藏夹');
+          render();
+        } else {
+          toast('示例卡片不可移除，收藏正式内容后可管理', 2600);
+        }
+      });
+      grid.appendChild(a);
+    });
+    empty.hidden = true;
+  }
+
+  render();
+
+  /* ---------- 顶栏 ---------- */
+  document.getElementById('wishBtn').addEventListener('click', function () {
+    location.reload();
+  });
+
+  var bellBtn = document.getElementById('bellBtn');
+  var bellPop = document.getElementById('bellPop');
+  bellBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = bellPop.hidden;
+    bellPop.hidden = !open;
+    bellBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    bellBtn.classList.toggle('is-on', open);
+  });
+  document.addEventListener('click', function (e) {
+    if (!bellPop.hidden && !e.target.closest('#bellPop')) {
+      bellPop.hidden = true;
+      bellBtn.classList.remove('is-on');
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !bellPop.hidden) {
+      bellPop.hidden = true;
+      bellBtn.classList.remove('is-on');
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="is-stuck">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>个人中心 · 浑南区校企融合平台</title>
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  html { scrollbar-gutter: stable; }
+
+  /* ================= 骨架：与项目中心一致的固定左栏 + 右侧内容 ================= */
+  .pf-page {
+    background: #F7F8FA;
+    --rail-w: 240px;
+    --rail-gap: clamp(28px, 3vw, 46px);
+    --rail-pad: clamp(20px, 3.2vw, 48px);
+    --content-max: 1000px;
+    --pad-x: max(var(--rail-pad),
+             calc((100vw - var(--rail-w) - var(--rail-gap) - var(--content-max)) / 2));
+    --pad-left: var(--rail-gap);
+    --shell-indent: calc(var(--pad-x) + var(--rail-w) + var(--rail-gap));
+  }
+  .pf-page .topbar { padding: 0 var(--pad-left); }
+  .pf-page .nav { max-width: none; margin: 0; }
+  .pf-page .topbar-glass {
+    background: #fff;
+    border-bottom: 1px solid rgba(13, 26, 36, .09);
+  }
+  .pf-shell { padding: 34px var(--pad-x) 52px var(--shell-indent); }
+  .pf-head { padding: 106px 0 0; background: #F7F8FA; }
+  .pf-head__in { padding: 0 var(--pad-x) 0 var(--shell-indent); }
+  .pf-body { min-width: 0; max-width: var(--content-max); }
+  .pf-head__mob { display: none; margin: 0 0 18px; font-size: 32px; line-height: 1.16; letter-spacing: -.035em; }
+
+  /* ================= 顶栏按钮 ================= */
+  .topbar--app .nav { gap: 0; }
+  .appbar { margin-left: auto; display: flex; align-items: center; gap: 6px; position: relative; }
+  .ibtn {
+    position: relative; width: 38px; height: 38px; flex: none;
+    border: 1px solid #CDD5DB; border-radius: 10px;
+    background: #fff; cursor: pointer; color: var(--ink);
+    display: grid; place-items: center; text-decoration: none;
+    transition: background .18s ease, border-color .18s ease, transform .18s var(--ease-out);
+  }
+  .ibtn:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .ibtn:active { transform: scale(.95); }
+  .ibtn svg { width: 18px; height: 18px; }
+  .ibtn.is-on { background: #EFF3F6; }
+  .avatar {
+    flex: none; width: 38px; height: 38px; margin-left: 2px;
+    border: 1px solid #CDD5DB; border-radius: 50%; cursor: pointer;
+    padding: 0; overflow: hidden; background: #fff;
+    display: grid; place-items: center;
+    transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+  .avatar.is-me { border-color: #8DB4F5; box-shadow: 0 0 0 3px rgba(74,144,255,.16); }
+  .avatar:hover { border-color: #9FB0BD; transform: translateY(-1px); }
+
+  .pop {
+    position: absolute; top: 46px; right: 6px; width: 276px; z-index: 70;
+    padding: 8px; border-radius: 16px; background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 26px 50px -26px rgba(9,20,31,.55);
+    animation: popIn .24s var(--ease-out) both;
+  }
+  .pop[hidden] { display: none; }
+  @keyframes popIn { from { opacity: 0; transform: translateY(-6px) scale(.98); } to { opacity: 1; transform: none; } }
+  .pop__h { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 10px; font-size: 12px; color: var(--ink-4); }
+  .pop__h b { font-size: 12.5px; color: var(--ink); font-weight: 650; }
+  .pop__row { display: flex; gap: 10px; padding: 10px; border-radius: 11px; font-size: 12.5px; line-height: 1.65; color: var(--ink-2); }
+  .pop__row:hover { background: rgba(13,26,36,.04); }
+  .pop__row i { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--ink); }
+  .pop__row i.gray { background: #C6D1DA; }
+  .pop__row span { display: block; font-size: 11px; color: var(--ink-4); margin-top: 3px; }
+
+  /* ================= 左侧栏：头像 / 身份 / 导航 ================= */
+  .pf-side {
+    position: fixed; top: 92px; bottom: 22px; left: var(--pad-left); z-index: 20;
+    width: var(--rail-w); display: flex; flex-direction: column; gap: 2px;
+    padding: 20px 12px 16px; background: #fff;
+    border: 1px solid rgba(13,26,36,.08); border-radius: 18px;
+    box-shadow: 0 24px 48px -36px rgba(9,20,31,.45);
+    overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none;
+  }
+  .pf-side::-webkit-scrollbar { display: none; }
+
+  .pf-me { display: flex; align-items: center; gap: 12px; padding: 2px 4px 16px; }
+  .pf-me__ava {
+    flex: none; width: 58px; height: 58px; padding: 3px; border-radius: 50%;
+    background: #fff; border: 1px solid #CDD5DB; overflow: hidden;
+  }
+  .pf-me__ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .pf-me__name { font-size: 15px; font-weight: 700; letter-spacing: -.01em; white-space: nowrap; }
+  .pf-me__badge {
+    display: inline-block; margin-left: 5px; padding: 2px 6px; border-radius: 6px;
+    font-size: 9.5px; font-weight: 600; vertical-align: 2px;
+    color: #2A63D4; background: #Eaf1ff;
+  }
+  .pf-me__role { margin: 6px 0 0; font-size: 11.5px; color: var(--ink-3); }
+
+  .pf-org { margin: 0 2px 16px; padding: 12px 12px 10px; border-radius: 13px; background: #F6F8FA; border: 1px solid var(--line-soft); }
+  .pf-org__h { margin: 0 0 9px; font-size: 10.5px; font-weight: 600; letter-spacing: .12em; color: var(--ink-4); }
+  .pf-org__row { display: flex; gap: 6px; font-size: 10.5px; line-height: 1.7; color: var(--ink-3); }
+  .pf-org__row + .pf-org__row { margin-top: 3px; }
+  .pf-org__row span { flex: none; width: 28px; color: var(--ink-4); }
+  .pf-org__row b { font-weight: 500; color: var(--ink-2); }
+
+  .pf-side__label { margin: 4px 0 8px; padding: 0 2px; font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--ink-4); }
+  .pf-link {
+    display: flex; align-items: center; gap: 9px; width: 100%; height: 40px;
+    padding: 0 12px; border-radius: 11px; border: 0; cursor: pointer; text-align: left;
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink-3); background: none;
+    transition: color .2s ease, background .2s ease;
+  }
+  .pf-link svg { width: 17px; height: 17px; flex: none; opacity: .8; }
+  .pf-link span { flex: 1 1 auto; }
+  .pf-link:hover { color: var(--ink); background: rgba(13,26,36,.05); }
+  .pf-link.is-on { color: var(--ink); font-weight: 600; background: #EFF3F6; }
+  .pf-link.is-on svg { opacity: 1; }
+  .pf-side__div { height: 1px; margin: 12px 2px; background: var(--line); flex: none; }
+  .pf-side__foot { margin-top: auto; padding: 14px 4px 0; }
+  .pf-side__foot a {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; color: var(--ink-3); text-decoration: none;
+  }
+  .pf-side__foot a:hover { color: var(--brand); }
+  .pf-side__foot svg { width: 13px; height: 13px; }
+
+  /* ================= 内容区通用卡片 ================= */
+  .view { display: none; }
+  .view.is-on { display: block; animation: pfIn .3s var(--ease-out) both; }
+  @keyframes pfIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .pf-panel {
+    background: #fff; border: 1px solid rgba(13,26,36,.08); border-radius: 18px;
+    padding: 24px 26px; margin-bottom: 18px;
+    box-shadow: 0 18px 40px -34px rgba(9,20,31,.4);
+  }
+  .pf-panel__h { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+  .pf-panel__h h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.02em; }
+  .pf-sec-t { margin: 0 0 10px; font-size: 12.5px; font-weight: 650; color: var(--ink-2); }
+  .pf-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 36px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    border: 1px solid transparent; transition: transform .2s var(--ease-out), background .2s ease, border-color .2s ease;
+  }
+  .pf-btn svg { width: 13px; height: 13px; }
+  .pf-btn--pri { color: #fff; background: var(--brand-2); }
+  .pf-btn--pri:hover { filter: brightness(1.04); transform: translateY(-1px); }
+  .pf-btn--sec { color: var(--ink-2); background: #fff; border-color: #CDD5DB; }
+  .pf-btn--sec:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .pf-btn--ghost { color: var(--ink-3); background: transparent; }
+  .pf-btn--ghost:hover { color: var(--ink); background: rgba(13,26,36,.05); }
+  .pf-btn:disabled { opacity: .5; cursor: default; transform: none; }
+
+  /* ---------- 用户资料 ---------- */
+  .pf-hero { display: flex; align-items: center; gap: 18px; padding: 2px 0 20px; border-bottom: 1px solid var(--line); }
+  .pf-hero__ava { flex: none; width: 76px; height: 76px; padding: 4px; border-radius: 50%; border: 1px solid #CDD5DB; overflow: hidden; }
+  .pf-hero__ava img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+  .pf-hero__name { font-size: 21px; font-weight: 700; letter-spacing: -.03em; }
+  .pf-hero__meta { margin: 7px 0 0; font-size: 12.5px; color: var(--ink-3); }
+  .pf-field-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 18px; margin-top: 20px; }
+  .pf-field label { display: block; margin-bottom: 6px; font-size: 11px; color: var(--ink-4); }
+  .pf-field__v { font-size: 13.5px; font-weight: 500; color: var(--ink); }
+  .pf-field input, .pf-field select, .pf-field textarea { display: none; }
+  .pf-panel.is-edit .pf-field__v { display: none; }
+  .pf-panel.is-edit .pf-field input,
+  .pf-panel.is-edit .pf-field select,
+  .pf-panel.is-edit .pf-field textarea { display: block; }
+  .pf-edit-acts { display: none; gap: 8px; margin-top: 20px; }
+  .pf-panel.is-edit .pf-edit-acts { display: flex; }
+  .pf-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 4px; }
+  .pf-stat { padding: 15px 10px; border-radius: 12px; background: #F6F8FA; text-align: center; }
+  .pf-stat b { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
+  .pf-stat span { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-4); }
+
+  /* ---------- 账号设置 ---------- */
+  .pf-row { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+  .pf-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+  .pf-row__ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: var(--ink-2); background: #F1F4F6; }
+  .pf-row__ic svg { width: 16px; height: 16px; }
+  .pf-row__tx { flex: 1 1 auto; min-width: 0; }
+  .pf-row__tx b { display: block; font-size: 13.5px; font-weight: 600; }
+  .pf-row__tx span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--ink-4); }
+  .pf-row__act { flex: none; display: flex; align-items: center; gap: 10px; }
+  .pf-mini {
+    font-family: inherit; font-size: 11.5px; color: var(--ink-3); cursor: pointer;
+    padding: 5px 10px; border-radius: 8px; border: 1px solid #CDD5DB; background: #fff;
+  }
+  .pf-mini:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .pf-mini--danger { color: #C2564B; border-color: #EDCFCC; }
+  .pf-mini--danger:hover { background: #FDF4F3; border-color: #E5B8B2; }
+  .pf-val { font-size: 12px; color: var(--ink-3); }
+  .pf-select {
+    height: 34px; padding: 0 10px; border-radius: 9px; border: 1px solid #CDD5DB;
+    background: #fff; font-family: inherit; font-size: 12px; color: var(--ink-2); outline: none;
+  }
+  .sw { position: relative; width: 38px; height: 22px; flex: none; }
+  .sw input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .sw i { position: absolute; inset: 0; border-radius: 999px; background: #D7DEE4; cursor: pointer; transition: background .22s ease; }
+  .sw i::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 3px rgba(9,20,31,.22); transition: transform .22s var(--ease-out);
+  }
+  .sw input:checked + i { background: var(--brand-2); }
+  .sw input:checked + i::after { transform: translateX(16px); }
+
+  /* ---------- 联系方式 ---------- */
+  .pf-ct-row { display: grid; grid-template-columns: 148px 1fr 36px; gap: 10px; margin-bottom: 10px; }
+  .pf-input {
+    width: 100%; height: 40px; padding: 0 12px; border-radius: 10px;
+    border: 1px solid #CDD5DB; background: #fff; outline: none;
+    font-family: inherit; font-size: 13px; color: var(--ink);
+  }
+  .pf-input::placeholder { color: #A7B3BC; }
+  .pf-input:focus { border-color: #9AA6AF; }
+  .pf-del {
+    width: 36px; height: 40px; border-radius: 10px; border: 1px solid #E6D7D5;
+    background: #fff; color: #B96A61; cursor: pointer; display: grid; place-items: center;
+  }
+  .pf-del:hover { background: #FDF4F3; }
+  .pf-del svg { width: 14px; height: 14px; }
+  .pf-add {
+    width: 100%; height: 40px; margin-top: 2px; border-radius: 10px;
+    border: 1px dashed #C8D2DA; background: #FBFCFD; color: var(--ink-3);
+    font-family: inherit; font-size: 12.5px; cursor: pointer;
+  }
+  .pf-add:hover { border-color: #9FB0BD; color: var(--ink); background: #F7F8F9; }
+
+  /* ---------- 我的发布 / 互动 ---------- */
+  .pf-tabs { display: flex; gap: 6px; margin-bottom: 14px; }
+  .pf-tabs button {
+    height: 34px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    border: 1px solid transparent; background: transparent; color: var(--ink-3);
+    font-family: inherit; font-size: 12.5px;
+  }
+  .pf-tabs button:hover { color: var(--ink); background: rgba(13,26,36,.04); }
+  .pf-tabs button.is-on { color: var(--ink); font-weight: 600; background: #EFF3F6; }
+  .pf-posts { display: none; }
+  .pf-posts.is-on { display: block; }
+  .pf-post {
+    display: flex; align-items: center; gap: 13px; padding: 15px 16px;
+    border: 1px solid var(--line); border-radius: 13px; margin-bottom: 10px; background: #fff;
+  }
+  .pf-post[hidden] { display: none; }
+  .pf-post__ic { flex: none; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: #F1F4F6; color: var(--ink-2); }
+  .pf-post__ic svg { width: 17px; height: 17px; }
+  .pf-post__tx { flex: 1 1 auto; min-width: 0; }
+  .pf-post__tx b { display: block; font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pf-post__tx span { display: block; margin-top: 5px; font-size: 11.5px; color: var(--ink-4); }
+  .pf-pill { padding: 4px 9px; border-radius: 999px; font-size: 11px; color: var(--ink-3); background: #F0F2F4; white-space: nowrap; }
+  .pf-pill--ok { color: #2F7D4F; background: #E8F3EC; }
+  .pf-pill--wait { color: #9A6627; background: #FDF3E6; }
+  .pf-post__acts { flex: none; display: flex; gap: 6px; }
+
+  /* ---------- 消息通知 ---------- */
+  .pf-note { display: flex; gap: 12px; padding: 14px 0; border-bottom: 1px solid var(--line-soft); }
+  .pf-note:last-child { border-bottom: 0; }
+  .pf-note__dot { flex: none; width: 7px; height: 7px; margin-top: 6px; border-radius: 50%; background: var(--brand-2); }
+  .pf-note.is-read .pf-note__dot { background: #D7DEE4; }
+  .pf-note b { display: block; font-size: 13px; font-weight: 600; }
+  .pf-note p { margin: 5px 0 0; font-size: 12px; line-height: 1.65; color: var(--ink-3); }
+  .pf-note time { display: block; margin-top: 5px; font-size: 11px; color: var(--ink-4); }
+
+  /* ---------- 帮助反馈 ---------- */
+  details.pf-faq { padding: 12px 0; border-bottom: 1px solid var(--line-soft); }
+  details.pf-faq:last-child { border-bottom: 0; }
+  details.pf-faq summary { cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 600; }
+  details.pf-faq summary::-webkit-details-marker { display: none; }
+  details.pf-faq summary::before { content: "+"; display: inline-block; width: 16px; color: var(--ink-4); font-weight: 500; }
+  details.pf-faq[open] summary::before { content: "−"; }
+  details.pf-faq p { margin: 10px 0 0 16px; font-size: 12.5px; line-height: 1.85; color: var(--ink-3); }
+  .pf-textarea {
+    width: 100%; min-height: 108px; padding: 12px 13px; border-radius: 11px;
+    border: 1px solid #CDD5DB; background: #fff; outline: none; resize: vertical;
+    font-family: inherit; font-size: 13px; line-height: 1.7; color: var(--ink);
+  }
+  .pf-textarea::placeholder { color: #A7B3BC; }
+  .pf-textarea:focus { border-color: #9AA6AF; }
+  .pf-fb-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+  .pf-count { font-size: 11.5px; color: var(--ink-4); }
+
+  /* ---------- 轻提示 ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 34px; z-index: 100;
+    transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+    padding: 11px 18px; border-radius: 12px; background: var(--ink); color: #fff;
+    font-size: 12.5px; box-shadow: 0 16px 32px -18px rgba(9,20,31,.8);
+    transition: opacity .22s ease, transform .22s var(--ease-out);
+  }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ================= 响应式 ================= */
+  @media (max-width: 1100px) {
+    .pf-field-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 960px) {
+    .pf-page { --pad-x: var(--gutter); }
+    .pf-shell { padding: 20px var(--gutter) 8px; }
+    .pf-head__in { padding: 0 var(--gutter); }
+    .pf-head { padding: 96px 0 0; }
+    .pf-head__mob { display: block; }
+    .pf-body { max-width: none; }
+    .pf-side {
+      position: sticky; top: 64px; left: auto; bottom: auto; z-index: 30;
+      width: auto; margin: 0 calc(var(--gutter) * -1) 20px;
+      flex-direction: row; gap: 6px; padding: 10px var(--gutter);
+      overflow-x: auto; overflow-y: hidden;
+      background: #fff; border: 0; border-bottom: 1px solid rgba(13,26,36,.08);
+      border-radius: 0; box-shadow: none;
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 26px), transparent 100%);
+    }
+    .pf-org, .pf-side__label, .pf-side__div, .pf-side__foot { display: none; }
+    .pf-me { padding: 0 12px 0 0; flex: none; }
+    .pf-me__ava { width: 34px; height: 34px; padding: 0; }
+    .pf-me__role, .pf-me__badge { display: none; }
+    .pf-me__name { font-size: 12.5px; }
+    .pf-link { width: auto; flex: none; height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid rgba(13,26,36,.08); background: #fff; }
+    .pf-link.is-on { background: rgba(74,144,255,.08); border-color: rgba(74,144,255,.34); }
+    .pf-stats { grid-template-columns: repeat(2, 1fr); }
+    .pf-panel { padding: 22px 20px; }
+  }
+  @media (max-width: 700px) {
+    .pf-field-grid { grid-template-columns: 1fr; }
+    .pf-hero { align-items: flex-start; }
+    .pf-hero__ava { width: 60px; height: 60px; }
+    .pf-ct-row { grid-template-columns: 1fr 36px; }
+    .pf-ct-row .pf-ct-label { grid-column: 1 / -1; }
+    .pf-post { flex-wrap: wrap; }
+    .pf-post__acts { width: 100%; justify-content: flex-end; }
+  }
+</style>
+</head>
+<body class="pf-page">
+
+<div class="topbar-glass" aria-hidden="true"></div>
+
+<!-- ============ 顶栏：与项目中心同款 ============ -->
+<header class="topbar topbar--app" id="topbar">
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand__name">浑南校企融合平台</span>
+    </a>
+    <div class="appbar">
+      <a class="ibtn" href="projects.html" aria-label="返回项目中心" title="项目中心">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="6" height="6" rx="1.4"/><rect x="11" y="3" width="6" height="6" rx="1.4"/><rect x="3" y="11" width="6" height="6" rx="1.4"/><rect x="11" y="11" width="6" height="6" rx="1.4"/></svg>
+      </a>
+      <button class="ibtn" type="button" id="bellBtn" aria-label="通知" aria-expanded="false">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.4a4 4 0 118 0c0 3.1 1.1 4.6 1.6 5.2.3.4 0 .9-.5.9H4.9c-.5 0-.8-.5-.5-.9.5-.6 1.6-2.1 1.6-5.2z"/><path d="M8.2 16.6a2 2 0 003.6 0"/></svg>
+        <i class="ibtn__dot" style="position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;background:#F26B5E;border:1.5px solid #fff"></i>
+      </button>
+      <button class="avatar is-me" type="button" aria-label="当前所在：个人中心" title="个人中心">
+        <img src="assets/avatar.jpg" alt="头像" />
+      </button>
+      <div class="pop" id="bellPop" hidden>
+        <div class="pop__h"><b>通知</b><span>全部已读</span></div>
+        <div class="pop__row"><i></i><div>「铸件缺陷检测」有 2 个团队认领<span>10 分钟前</span></div></div>
+        <div class="pop__row"><i></i><div>你的成果已通过编码归类<span>2 小时前</span></div></div>
+        <div class="pop__row"><i class="gray"></i><div>平台将于本周五 22:00 维护<span>昨天</span></div></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="pf-head">
+    <div class="pf-head__in">
+      <div class="pf-body"><h1 class="pf-head__mob">个人中心</h1></div>
+    </div>
+  </section>
+
+  <div class="pf-shell">
+
+    <!-- ============ 左栏 ============ -->
+    <aside class="pf-side" aria-label="个人中心导航">
+      <div class="pf-me">
+        <div class="pf-me__ava"><img src="assets/avatar.jpg" alt="头像" /></div>
+        <div>
+          <div class="pf-me__name">陈一鸣<span class="pf-me__badge">已认证</span></div>
+          <p class="pf-me__role">企业用户 · 技术负责人</p>
+        </div>
+      </div>
+
+      <div class="pf-org">
+        <p class="pf-org__h">所属信息</p>
+        <div class="pf-org__row"><span>企业</span><b>沈阳盛京精工机械有限公司</b></div>
+        <div class="pf-org__row"><span>入驻</span><b>2025 年 3 月</b></div>
+      </div>
+
+      <p class="pf-side__label">账户</p>
+      <button class="pf-link is-on" type="button" data-view="profile">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="6.2" r="3"/><path d="M3.2 14.8c0-2.7 2.5-4.4 5.8-4.4s5.8 1.7 5.8 4.4"/></svg>
+        <span>用户资料</span>
+      </button>
+      <button class="pf-link" type="button" data-view="account">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="2.4"/><path d="M9 2.2v2M9 13.8v2M15.8 9h-2M4.2 9h-2M13.8 4.2l-1.4 1.4M5.6 12.4l-1.4 1.4M13.8 13.8l-1.4-1.4M5.6 5.6L4.2 4.2"/></svg>
+        <span>账号设置</span>
+      </button>
+      <button class="pf-link" type="button" data-view="contact">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.4" y="4" width="13.2" height="10" rx="1.8"/><path d="M3 5l6 4.4L15 5"/></svg>
+        <span>联系方式</span>
+      </button>
+
+      <div class="pf-side__div" role="presentation"></div>
+      <p class="pf-side__label">内容</p>
+      <button class="pf-link" type="button" data-view="posts">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h6.2L15 6.6v8.6H5z"/><path d="M11 2.8v3.8h4M7.2 10.2h5M7.2 12.8h3.4"/></svg>
+        <span>我的发布</span>
+      </button>
+      <button class="pf-link" type="button" data-view="interact">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h8a.6.6 0 01.6.6v10.7L9 11.5 4.4 14.3V3.6A.6.6 0 015 3z"/><path d="M9 14.4s-4.6-2.8-4.6-5.9A2.6 2.6 0 019 6.6a2.6 2.6 0 014.6 1.9c0 3.1-4.6 5.9-4.6 5.9z"/></svg>
+        <span>收藏与点赞</span>
+      </button>
+      <button class="pf-link" type="button" data-view="notify">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 7.4a3.8 3.8 0 117.6 0c0 2.7 1 4.1 1.5 4.7.3.4 0 .9-.5.9H4.2c-.5 0-.8-.5-.5-.9.5-.6 1.5-2 1.5-4.7z"/><path d="M7.4 14.8a1.8 1.8 0 003.2 0"/></svg>
+        <span>消息通知</span>
+      </button>
+
+      <div class="pf-side__div" role="presentation"></div>
+      <button class="pf-link" type="button" data-view="help">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.6"/><path d="M7.2 7.1a1.9 1.9 0 013.6.9c0 1.3-1.8 1.5-1.8 2.8M9 13.2h.01"/></svg>
+        <span>帮助与反馈</span>
+      </button>
+
+      <div class="pf-side__foot">
+        <a href="projects.html">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12.5 8H3.5M7 4L3 8l4 4"/></svg>
+          返回项目中心
+        </a>
+      </div>
+    </aside>
+
+    <!-- ============ 内容区 ============ -->
+    <div class="pf-body">
+
+      <!-- ---------- 用户资料 ---------- -->
+      <section class="view is-on" data-view="profile">
+        <div class="pf-panel" id="profilePanel">
+          <div class="pf-panel__h">
+            <div>
+              <h2>用户资料</h2>
+            </div>
+            <button class="pf-btn pf-btn--sec" type="button" id="editBtn">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11.4 2.6l2 2L6 12H4v-2z"/></svg>
+              编辑资料
+            </button>
+          </div>
+
+          <div class="pf-hero">
+            <div class="pf-hero__ava"><img src="assets/avatar.jpg" alt="头像" /></div>
+            <div>
+              <div class="pf-hero__name">陈一鸣</div>
+              <p class="pf-hero__meta">企业用户 · 沈阳盛京精工机械有限公司</p>
+            </div>
+          </div>
+
+          <div class="pf-field-grid">
+            <div class="pf-field"><label>姓名</label><span class="pf-field__v">陈一鸣</span><input class="pf-input" data-pf="name" type="text" value="陈一鸣" /></div>
+            <div class="pf-field"><label>性别</label><span class="pf-field__v">男</span><select class="pf-input" data-pf="gender"><option selected>男</option><option>女</option></select></div>
+            <div class="pf-field"><label>所属单位</label><span class="pf-field__v">沈阳盛京精工机械有限公司</span><input class="pf-input" data-pf="org" type="text" value="沈阳盛京精工机械有限公司" /></div>
+            <div class="pf-field"><label>账号类型</label><span class="pf-field__v">企业用户</span><select class="pf-input" data-pf="type"><option selected>企业用户</option><option>高校团队</option><option>个人用户</option></select></div>
+            <div class="pf-field"><label>入驻时间</label><span class="pf-field__v">2025 年 3 月</span><input class="pf-input" data-pf="join" type="text" value="2025 年 3 月" /></div>
+          </div>
+
+          <div class="pf-edit-acts">
+            <button class="pf-btn pf-btn--pri" type="button" id="saveProfile">保存修改</button>
+            <button class="pf-btn pf-btn--ghost" type="button" id="cancelEdit">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 账号设置 ---------- -->
+      <section class="view" data-view="account">
+        <div class="pf-panel">
+          <div class="pf-panel__h"><div><h2>账号安全</h2></div></div>
+          <div class="pf-row">
+            <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="5" y="2.4" width="8" height="13.2" rx="1.6"/><path d="M8 14.2h2"/></svg></span>
+            <div class="pf-row__tx"><b>绑定手机</b><span>138 **** 6021</span></div>
+            <div class="pf-row__act"><button class="pf-mini" type="button" data-demo="更换手机号">更换</button></div>
+          </div>
+          <div class="pf-row">
+            <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.4" y="4" width="13.2" height="10" rx="1.8"/><path d="M3 5l6 4.4L15 5"/></svg></span>
+            <div class="pf-row__tx"><b>绑定邮箱</b><span>chen****@163.com</span></div>
+            <div class="pf-row__act"><button class="pf-mini" type="button" data-demo="更换邮箱">更换</button></div>
+          </div>
+          <div class="pf-row">
+            <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="7.8" width="10.8" height="7.4" rx="1.8"/><path d="M6 7.8V5.6a3 3 0 016 0v2.2"/></svg></span>
+            <div class="pf-row__tx"><b>登录密码</b><span>上次修改：2026-08-12</span></div>
+            <div class="pf-row__act"><button class="pf-mini" type="button" data-demo="修改密码">修改</button></div>
+          </div>
+        </div>
+
+        <div class="pf-panel">
+          <div class="pf-panel__h"><div><h2>隐私与账号状态</h2></div></div>
+          <div class="pf-row">
+            <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.4l5.4 2.4v4.2c0 3.1-2.2 5.4-5.4 6.6-3.2-1.2-5.4-3.5-5.4-6.6V4.8z"/><path d="M6.8 9l1.6 1.6 3-3.2"/></svg></span>
+            <div class="pf-row__tx"><b>企业认证</b><span>已通过营业执照与联系人核验</span></div>
+            <div class="pf-row__act"><span class="pf-pill pf-pill--ok">已认证</span></div>
+          </div>
+          <div class="pf-row">
+            <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.6"/><path d="M9 8.2v4M9 5.6h.01"/></svg></span>
+            <div class="pf-row__tx"><b>资料可见范围</b></div>
+            <div class="pf-row__act">
+              <select class="pf-select" id="visibility"><option>对平台用户公开</option><option>仅认证用户可见</option><option>仅自己可见</option></select>
+            </div>
+          </div>
+          <div class="pf-row">
+            <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.4 14.6V3.4h9.2v11.2z"/><path d="M7 7h4M7 10h4"/></svg></span>
+            <div class="pf-row__tx"><b>账号状态</b></div>
+            <div class="pf-row__act"><button class="pf-mini pf-mini--danger" type="button" data-demo="注销申请">申请注销</button></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 联系方式 ---------- -->
+      <section class="view" data-view="contact">
+        <div class="pf-panel">
+          <div class="pf-panel__h">
+            <div>
+              <h2>联系方式</h2>
+            </div>
+            <button class="pf-btn pf-btn--pri" type="button" id="saveCt">保存联系方式</button>
+          </div>
+          <p class="pf-sec-t">已添加的联系方式</p>
+          <div id="ctBox"></div>
+          <button class="pf-add" type="button" id="addCt">＋ 添加一项联系方式</button>
+
+          <div style="margin-top:22px;border-top:1px solid var(--line);padding-top:6px">
+            <div class="pf-row">
+              <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.4l5.4 2.4v4.2c0 3.1-2.2 5.4-5.4 6.6-3.2-1.2-5.4-3.5-5.4-6.6V4.8z"/></svg></span>
+              <div class="pf-row__tx"><b>向匹配团队展示</b><span>开启后，平台可将联系方式提供给匹配的需求 / 团队</span></div>
+              <label class="sw"><input type="checkbox" data-sw="qn_set_ct_public" checked /><i></i></label>
+            </div>
+            <div class="pf-row">
+              <span class="pf-row__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="6.6"/><path d="M9 8.2v4M9 5.6h.01"/></svg></span>
+              <div class="pf-row__tx"><b>展示范围</b><span>联系方式在详情页的可见对象</span></div>
+              <div class="pf-row__act">
+                <select class="pf-select" id="ctScope"><option selected>登录用户可见</option><option>仅对接双方可见</option><option>仅自己可见</option></select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 我的发布 ---------- -->
+      <section class="view" data-view="posts">
+        <div class="pf-panel">
+          <div class="pf-panel__h">
+            <div><h2>我的发布</h2></div>
+            <a class="pf-btn pf-btn--sec" href="editor.html?type=demand">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 3v10M3 8h10"/></svg>
+              新建发布
+            </a>
+          </div>
+
+          <div class="pf-tabs" data-pf-tabs>
+            <button class="is-on" type="button" data-tab="demand">企业需求</button>
+            <button type="button" data-tab="project">团队案例</button>
+          </div>
+
+          <div class="pf-posts is-on" data-posts="demand">
+            <div class="pf-post">
+              <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h6.2L15 6.6v8.6H5z"/><path d="M11 2.8v3.8h4"/></svg></span>
+              <div class="pf-post__tx"><b>铸件表面缺陷视觉检测，产线节拍 45 秒</b><span>智能制造 · 发布 2026-11-20 · 预算 15–25 万</span></div>
+              <span class="pf-pill pf-pill--ok">进行中</span>
+              <div class="pf-post__acts"><a class="pf-mini" href="detail.html">查看</a><a class="pf-mini" href="editor.html?type=demand">编辑</a></div>
+            </div>
+            <div class="pf-post">
+              <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h6.2L15 6.6v8.6H5z"/><path d="M11 2.8v3.8h4"/></svg></span>
+              <div class="pf-post__tx"><b>热处理炉温曲线采集与异常报警系统</b><span>工业软件 · 发布 2026-10-08 · 预算 8–12 万</span></div>
+              <span class="pf-pill">已结束</span>
+              <div class="pf-post__acts"><a class="pf-mini" href="detail.html">查看</a><a class="pf-mini" href="editor.html?type=demand">编辑</a></div>
+            </div>
+            <div class="pf-post" id="localDemand" hidden>
+              <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h6.2L15 6.6v8.6H5z"/><path d="M11 2.8v3.8h4"/></svg></span>
+              <div class="pf-post__tx"><b id="localDemandTitle"></b><span>刚刚发布 · 本地草稿</span></div>
+              <span class="pf-pill pf-pill--wait">待审核</span>
+              <div class="pf-post__acts"><a class="pf-mini" href="editor.html?type=demand">编辑</a></div>
+            </div>
+          </div>
+
+          <div class="pf-posts" data-posts="project">
+            <div class="pf-post">
+              <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8l6.4 3.4L10 9.6 3.6 6.2z"/><path d="M3.6 10l6.4 3.4 6.4-3.4"/></svg></span>
+              <div class="pf-post__tx"><b>基于轻量化模型的工业零件外观检测样机</b><span>沈阳理工大学 · 机械工程学院 · 发布 2026-09-14</span></div>
+              <span class="pf-pill pf-pill--ok">已上架</span>
+              <div class="pf-post__acts"><a class="pf-mini" href="detail.html">查看</a><a class="pf-mini" href="editor.html?type=project">编辑</a></div>
+            </div>
+            <div class="pf-post" id="localProject" hidden>
+              <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8l6.4 3.4L10 9.6 3.6 6.2z"/><path d="M3.6 10l6.4 3.4 6.4-3.4"/></svg></span>
+              <div class="pf-post__tx"><b id="localProjectTitle"></b><span>刚刚发布 · 本地草稿</span></div>
+              <span class="pf-pill pf-pill--wait">待审核</span>
+              <div class="pf-post__acts"><a class="pf-mini" href="editor.html?type=project">编辑</a></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 收藏与点赞 ---------- -->
+      <section class="view" data-view="interact">
+        <div class="pf-panel">
+          <div class="pf-panel__h">
+            <div><h2>收藏与点赞</h2></div>
+          </div>
+          <div class="pf-stats">
+            <div class="pf-stat"><b id="favCount">0</b><span>收藏项目</span></div>
+            <div class="pf-stat"><b id="likeCount">0</b><span>点赞项目</span></div>
+            <div class="pf-stat"><b>6</b><span>浏览记录</span></div>
+            <div class="pf-stat"><b>2</b><span>对接意向</span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:20px;flex-wrap:wrap">
+            <a class="pf-btn pf-btn--sec" href="projects.html#favorites">查看收藏夹</a>
+            <a class="pf-btn pf-btn--sec" href="projects.html#likes">查看点赞列表</a>
+          </div>
+        </div>
+        <div class="pf-panel">
+          <div class="pf-panel__h"><div><h2>最近互动</h2></div></div>
+          <div class="pf-post">
+            <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h8a.6.6 0 01.6.6v10.7L9 11.5 4.4 14.3V3.6A.6.6 0 015 3z"/></svg></span>
+            <div class="pf-post__tx"><b>铸件表面缺陷视觉检测，产线节拍 45 秒</b><span>企业需求 · 沈阳盛京精工机械有限公司</span></div>
+            <span class="pf-pill">已收藏</span>
+            <div class="pf-post__acts"><a class="pf-mini" href="detail.html">查看</a></div>
+          </div>
+          <div class="pf-post">
+            <span class="pf-post__ic"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.4s-4.6-2.8-4.6-5.9A2.6 2.6 0 019 6.6a2.6 2.6 0 014.6 1.9c0 3.1-4.6 5.9-4.6 5.9z"/></svg></span>
+            <div class="pf-post__tx"><b>面向产线的轻量化缺陷识别算法</b><span>团队案例 · 沈阳理工大学 · 机械工程学院</span></div>
+            <span class="pf-pill">已点赞</span>
+            <div class="pf-post__acts"><a class="pf-mini" href="detail.html">查看</a></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 消息通知 ---------- -->
+      <section class="view" data-view="notify">
+        <div class="pf-panel">
+          <div class="pf-panel__h">
+            <div><h2>消息通知</h2></div>
+            <button class="pf-btn pf-btn--sec" type="button" id="readAll">全部标为已读</button>
+          </div>
+          <div class="pf-note">
+            <i class="pf-note__dot"></i>
+            <div><b>「铸件缺陷检测」有 2 个团队认领</b><p>沈阳理工大学与东北大学团队已提交对接意向，可查看详情并回复。</p><time>10 分钟前</time></div>
+          </div>
+          <div class="pf-note">
+            <i class="pf-note__dot"></i>
+            <div><b>你的成果已通过编码归类</b><p>「热处理炉温曲线采集系统」已归入工业软件方向，搜索可见性提升。</p><time>2 小时前</time></div>
+          </div>
+          <div class="pf-note">
+            <i class="pf-note__dot"></i>
+            <div><b>合作咨询待回复</b><p>某高校团队询问样机参数与交付周期，请在详情页答复。</p><time>昨天 16:42</time></div>
+          </div>
+          <div class="pf-note is-read">
+            <i class="pf-note__dot"></i>
+            <div><b>平台将于本周五 22:00 维护</b><p>维护期间发布与搜索功能暂不可用，预计 30 分钟。</p><time>11-28</time></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ---------- 帮助与反馈 ---------- -->
+      <section class="view" data-view="help">
+        <div class="pf-panel">
+          <div class="pf-panel__h"><div><h2>常见问题</h2></div></div>
+          <details class="pf-faq">
+            <summary>企业如何发布需求？</summary>
+            <p>进入项目中心，点击顶栏加号选择「需求」，按提示填写现状、交付物、预算与周期，发布后由平台进行编码归类并推荐给匹配团队。</p>
+          </details>
+          <details class="pf-faq">
+            <summary>高校团队如何挂出案例？</summary>
+            <p>在项目中心点击加号选择「项目」，填写成果说明、技术方向与服务范围。通过审核后会在团队案例集市展示，企业可查看详情并发起合作咨询。</p>
+          </details>
+          <details class="pf-faq">
+            <summary>联系方式会展示给谁？</summary>
+            <p>展示范围由你在「联系方式」中设置。可向平台登录用户公开，也可限定为仅对接双方可见，平台不会在未经允许的情况下对外提供。</p>
+          </details>
+        </div>
+        <div class="pf-panel">
+          <div class="pf-panel__h"><div><h2>提交反馈</h2></div></div>
+          <textarea class="pf-textarea" id="fbText" maxlength="300" placeholder="请描述遇到的问题或希望改进的地方…"></textarea>
+          <div class="pf-fb-foot">
+            <span class="pf-count" id="fbCount">0/300</span>
+            <button class="pf-btn pf-btn--pri" type="button" id="fbSubmit">提交反馈</button>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="api-bridge.js"></script>
+<script>
+(function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  function toast(msg, ms) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('is-on');
+    window.clearTimeout(window.__pfToast);
+    window.__pfToast = window.setTimeout(function () { el.classList.remove('is-on'); }, ms || 2400);
+  }
+
+  /* ---------- 侧栏切视图 ---------- */
+  var views = $$('.view');
+  var links = $$('.pf-link');
+  function showView(name, scroll) {
+    if (!views.some(function (v) { return v.dataset.view === name; })) name = 'profile';
+    views.forEach(function (v) { v.classList.toggle('is-on', v.dataset.view === name); });
+    links.forEach(function (a) { a.classList.toggle('is-on', a.dataset.view === name); });
+    try { history.replaceState(null, '', '#' + name); } catch (e) {}
+    if (scroll && window.scrollY > 240) window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  links.forEach(function (a) { a.addEventListener('click', function () { showView(a.dataset.view, true); }); });
+  showView((location.hash || '').replace('#', ''), false);
+
+  /* ---------- 通知下拉 ---------- */
+  var bellBtn = $('#bellBtn');
+  var bellPop = $('#bellPop');
+  bellBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var open = bellPop.hidden;
+    bellPop.hidden = !open;
+    bellBtn.classList.toggle('is-on', open);
+    bellBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', function (e) {
+    if (!bellPop.hidden && !e.target.closest('#bellPop') && !e.target.closest('#bellBtn')) {
+      bellPop.hidden = true;
+      bellBtn.classList.remove('is-on');
+      bellBtn.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  /* ---------- 用户资料编辑 ---------- */
+  var profilePanel = $('#profilePanel');
+  var editBtn = $('#editBtn');
+  function applyProfile(data) {
+    if (!data) return;
+    $$('[data-pf]', profilePanel).forEach(function (el) {
+      if (data[el.dataset.pf] !== undefined && data[el.dataset.pf] !== null) el.value = data[el.dataset.pf];
+    });
+  }
+  try {
+    var saved = localStorage.getItem('qn_profile');
+    if (saved) applyProfile(JSON.parse(saved));
+  } catch (e) {}
+  editBtn.addEventListener('click', function () {
+    profilePanel.classList.add('is-edit');
+    editBtn.hidden = true;
+  });
+  $('#cancelEdit').addEventListener('click', function () {
+    profilePanel.classList.remove('is-edit');
+    editBtn.hidden = false;
+    try {
+      var s = localStorage.getItem('qn_profile');
+      applyProfile(s ? JSON.parse(s) : null);
+    } catch (e) {}
+  });
+  $('#saveProfile').addEventListener('click', function () {
+    var data = {};
+    $$('[data-pf]', profilePanel).forEach(function (el) { data[el.dataset.pf] = el.value.trim(); });
+    try { localStorage.setItem('qn_profile', JSON.stringify(data)); } catch (e) {}
+    profilePanel.classList.remove('is-edit');
+    editBtn.hidden = false;
+    toast('资料已保存');
+  });
+
+  /* ---------- 开关偏好 ---------- */
+  $$('.sw input[data-sw]').forEach(function (input) {
+    var key = input.dataset.sw;
+    try {
+      var v = localStorage.getItem(key);
+      if (v !== null) input.checked = (v === '1');
+    } catch (e) {}
+    input.addEventListener('change', function () {
+      try { localStorage.setItem(key, input.checked ? '1' : '0'); } catch (e) {}
+      toast(input.checked ? '已开启' : '已关闭', 1600);
+    });
+  });
+  $$('[data-demo]').forEach(function (b) {
+    b.addEventListener('click', function () { toast(b.dataset.demo + '功能演示中', 1800); });
+  });
+
+  /* ---------- 联系方式 ---------- */
+  var ctBox = $('#ctBox');
+  function addCtRow(label, value) {
+    var row = document.createElement('div');
+    row.className = 'pf-ct-row';
+    row.innerHTML =
+      '<input class="pf-input pf-ct-label" type="text" placeholder="标签，如 微信 / 电话" />' +
+      '<input class="pf-input pf-ct-value" type="text" placeholder="填写信息" />' +
+      '<button class="pf-del" type="button" aria-label="删除这一项">' +
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></button>';
+    $('.pf-ct-label', row).value = label || '';
+    $('.pf-ct-value', row).value = value || '';
+    $('.pf-del', row).addEventListener('click', function () {
+      row.remove();
+      if (!$('.pf-ct-row', ctBox)) addCtRow('', '');
+    });
+    ctBox.appendChild(row);
+  }
+  try {
+    var cts = JSON.parse(localStorage.getItem('qn_profile_contacts') || '[]');
+    if (!cts.length) cts = [{ label: '', value: '' }];
+    cts.forEach(function (c) { addCtRow(c.label, c.value); });
+  } catch (e) { addCtRow('', ''); }
+  $('#addCt').addEventListener('click', function () { addCtRow('', ''); });
+  $('#saveCt').addEventListener('click', function () {
+    var arr = $$('.pf-ct-row', ctBox).map(function (row) {
+      return {
+        label: $('.pf-ct-label', row).value.trim(),
+        value: $('.pf-ct-value', row).value.trim()
+      };
+    }).filter(function (x) { return x.label || x.value; });
+    try { localStorage.setItem('qn_profile_contacts', JSON.stringify(arr)); } catch (e) {}
+    toast('联系方式已保存');
+  });
+
+  /* ---------- 我的发布：标签切换 + 本地草稿 ---------- */
+  var tabBtns = $$('[data-pf-tabs] button');
+  tabBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      tabBtns.forEach(function (x) { x.classList.toggle('is-on', x === b); });
+      $$('.pf-posts').forEach(function (g) { g.classList.toggle('is-on', g.dataset.posts === b.dataset.tab); });
+    });
+  });
+  try {
+    var dm = JSON.parse(localStorage.getItem('qn_publish_demand') || 'null');
+    if (dm && dm.title) {
+      $('#localDemand').hidden = false;
+      $('#localDemandTitle').textContent = dm.title;
+    }
+    var pj = JSON.parse(localStorage.getItem('qn_publish_project') || 'null');
+    if (pj && pj.title) {
+      $('#localProject').hidden = false;
+      $('#localProjectTitle').textContent = pj.title;
+    }
+  } catch (e) {}
+
+  /* ---------- 收藏 / 点赞计数 ---------- */
+  function count(key) {
+    try { var v = JSON.parse(localStorage.getItem(key) || '[]'); return Array.isArray(v) ? v.length : 0; }
+    catch (e) { return 0; }
+  }
+  var favN = count('qn_favs');
+  var likeN = count('qn_liked_items');
+  $('#favCount').textContent = favN;
+  $('#likeCount').textContent = likeN;
+  var pfFav = $('#pfFavCount'), pfLike = $('#pfLikeCount');
+  if (pfFav) pfFav.textContent = favN;
+  if (pfLike) pfLike.textContent = likeN;
+
+  /* ---------- 消息已读 ---------- */
+  $('#readAll').addEventListener('click', function () {
+    $$('.pf-note').forEach(function (n) { n.classList.add('is-read'); });
+    toast('已全部标为已读');
+  });
+
+  /* ---------- 反馈 ---------- */
+  var fb = $('#fbText');
+  var fbCount = $('#fbCount');
+  fb.addEventListener('input', function () { fbCount.textContent = fb.value.length + '/300'; });
+  $('#fbSubmit').addEventListener('click', function () {
+    if (!fb.value.trim()) { toast('请先填写反馈内容'); return; }
+    try { localStorage.setItem('qn_feedback', fb.value.trim()); } catch (e) {}
+    fb.value = '';
+    fbCount.textContent = '0/300';
+    toast('反馈已提交，感谢你的建议');
+  });
+})();
+</script>
+</body>
+</html>

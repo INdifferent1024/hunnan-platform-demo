@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="is-stuck">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>铸件表面缺陷视觉检测 · 需求详情 · 浑南区校企融合平台</title>
+<link rel="stylesheet" href="assets/app.css" />
+<style>
+  /* 预留滚动条槽位，与项目中心一致，顶栏右缘才能像素级对齐 */
+  html { scrollbar-gutter: stable; }
+  /* ================= 骨架 ================= */
+  .dt-page {
+    background: #F7F8FA;                        /* 与项目中心统一底色 */
+    --gutter: 40px;
+    --w-panel: 1120px;
+    --pad-left: clamp(28px, 3vw, 46px);         /* 顶栏贴边间距，与项目中心一致 */
+    --nav-fg: var(--ink);
+    --nav-fg-dim: rgba(13,26,36,.7);
+    --nav-hover-bg: rgba(13,26,36,.055);
+    --nav-line: rgba(13,26,36,.14);
+  }
+  /* 顶栏贴边：品牌贴左缘、按钮贴右缘，完全同项目中心 */
+  .dt-page .topbar { padding: 0 var(--pad-left); }
+  .dt-page .nav { max-width: none; margin: 0; }
+  .dt-page .topbar-glass {
+    background: #fff;                           /* 与项目中心一致：纯白顶栏 */
+    border-bottom: 1px solid rgba(13, 26, 36, .09);
+  }
+  .wrap { width: min(var(--w-panel), 100% - var(--gutter) * 2); margin: 0 auto; }
+
+  /* 顶栏（与项目中心一致：白底圆钮 + 灰描边） */
+  .appbar { margin-left: auto; display: flex; align-items: center; gap: 6px; position: relative; }
+  .search {
+    display: flex; align-items: center; gap: 8px;
+    width: 246px; height: 38px; margin-right: 4px; padding: 0 14px;
+    border-radius: 10px; cursor: text;
+    background: #fff; border: 1px solid #CDD5DB;
+    transition: width .32s var(--ease-out), border-color .2s ease;
+  }
+  .search:hover { border-color: #B7C1C9; }
+  .search:focus-within { width: 300px; border-color: #9AA6AF; }
+  .search svg { width: 15px; height: 15px; color: var(--ink); flex: none; }
+  .search input {
+    width: 100%; border: 0; background: none; outline: none; padding: 0;
+    font-family: inherit; font-size: 13px; color: var(--ink); min-width: 0;
+  }
+  .search input::placeholder { color: #9AA9B5; }
+  .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  .ibtn {
+    position: relative; width: 38px; height: 38px; flex: none;
+    border: 1px solid #CDD5DB; border-radius: 10px;
+    background: #fff; cursor: pointer;
+    display: grid; place-items: center; color: var(--ink);
+    transition: background .18s ease, border-color .18s ease, transform .18s var(--ease-out);
+  }
+  .ibtn:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .ibtn:active { transform: scale(.95); }
+  .ibtn svg { width: 18px; height: 18px; }
+  .ibtn__badge {
+    position: absolute; top: -2px; right: -2px;
+    min-width: 15px; height: 15px; padding: 0 4px;
+    border-radius: 999px; border: 1.5px solid #fff;
+    background: var(--ink); color: #fff;
+    font-size: 9.5px; font-weight: 700; line-height: 1;
+    display: grid; place-items: center;
+  }
+  .avatar {
+    flex: none; width: 38px; height: 38px; margin-left: 2px;
+    border: 1px solid #CDD5DB; border-radius: 50%; cursor: pointer;
+    padding: 0; overflow: hidden;
+    background: #fff; color: var(--ink);
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    display: grid; place-items: center;
+    transition: box-shadow .18s ease, border-color .18s ease, transform .18s ease;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+  .avatar:hover { border-color: #9FB0BD; transform: translateY(-1px); box-shadow: 0 6px 14px -8px rgba(9,20,31,.5); }
+
+  /* ================= 面包屑 ================= */
+  .dt-main { padding-top: 78px; }
+  /* 顶栏到吸顶导航之间整片通栏白底 */
+  .dt-top { background: #fff; }
+  .crumb {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding: 22px 0 0;
+    font-size: 12.5px; color: var(--ink-4);
+  }
+  .crumb a { color: var(--ink-4); text-decoration: none; transition: color .2s ease; }
+  .crumb a:hover { color: var(--ink); }
+  .crumb i { font-style: normal; opacity: .55; }
+  .crumb b { font-weight: 500; color: var(--ink-2); }
+
+  /* ================= 头图 + 标题区 ================= */
+  .dt-hero {
+    display: grid; grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+    gap: 44px; align-items: start;
+    padding: 22px 0 30px;
+  }
+  .dt-shot { min-width: 0; }
+  .dt-shot__main {
+    position: relative; margin: 0; border-radius: 20px; overflow: hidden;
+    border: 1px solid rgba(13,26,36,.08); background: #DDE5EB;
+    aspect-ratio: 4 / 3;
+  }
+  .dt-shot__main img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dt-shot__idx {
+    position: absolute; right: 12px; bottom: 12px;
+    height: 22px; padding: 0 9px; border-radius: 999px;
+    display: inline-flex; align-items: center;
+    font-family: var(--font-num); font-size: 11px; font-weight: 600;
+    color: #fff; background: rgba(13,26,36,.62);
+  }
+  .dt-shot__thumbs { display: flex; gap: 10px; margin-top: 12px; }
+  .dt-thumb {
+    width: 84px; height: 60px; padding: 0; cursor: pointer;
+    border-radius: 10px; overflow: hidden;
+    border: 1px solid rgba(13,26,36,.1); background: #DDE5EB;
+    transition: border-color .2s ease, transform .2s var(--ease-out);
+  }
+  .dt-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dt-thumb:hover { transform: translateY(-2px); }
+  .dt-thumb.is-on { border-color: var(--ink); }
+
+  .dt-head { min-width: 0; }
+  .dt-chips { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    height: 24px; padding: 0 10px; border-radius: 999px;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .01em;
+    color: var(--ink-2); background: #fff; border: 1px solid rgba(13,26,36,.12);
+  }
+  .chip--hot { color: #A9502C; background: #FBF1EC; border-color: rgba(201,104,63,.24); }
+  .chip--id { color: var(--ink-4); background: none; border-color: transparent; padding: 0 2px; font-family: var(--font-num); font-weight: 500; }
+
+  .dt-title {
+    margin: 14px 0 0; font-size: 30px; line-height: 1.32;
+    letter-spacing: -.032em; font-weight: 700;
+  }
+  .dt-keys {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 0 10px;
+    margin-top: 12px; font-size: 12.5px; color: var(--ink-3);
+  }
+  .dt-keys i { font-style: normal; color: rgba(13,26,36,.22); }
+
+  .dt-attrs { margin-top: 22px; display: grid; gap: 11px; }
+  .dt-attr { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .dt-attr dt { margin: 0; font-size: 12.5px; color: var(--ink-4); line-height: 1.7; }
+  .dt-attr dd { margin: 0; font-size: 13px; color: var(--ink); line-height: 1.7; }
+  .dt-attr dd b { font-weight: 600; }
+  .dt-attr dd span { color: var(--ink-3); }
+  .dt-attr__chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag-sm {
+    display: inline-flex; align-items: center; height: 22px; padding: 0 8px;
+    border-radius: 6px; font-size: 11.5px; color: var(--ink-2);
+    background: #F0F2F4; border: 1px solid rgba(13,26,36,.08);
+  }
+
+  .dt-acts { display: flex; align-items: center; gap: 10px; margin-top: 26px; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    height: 44px; padding: 0 22px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: .01em;
+    border: 1px solid transparent; white-space: nowrap; text-decoration: none;
+    transition: transform .22s var(--ease-out), background .2s ease,
+                border-color .2s ease, color .2s ease, filter .2s ease;
+  }
+  .btn svg { width: 15px; height: 15px; }
+  .btn--pri { color: #fff; background: var(--brand-2); }
+  .btn--pri:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .btn--pri:active { transform: scale(.985); }
+  .btn--sec { color: var(--ink); background: #fff; border-color: #CDD5DB; }
+  .btn--sec:hover { background: #F7F8F9; border-color: #B7C1C9; transform: translateY(-1px); }
+  .btn--icon { width: 44px; padding: 0; border-radius: 12px; color: var(--ink); background: #fff; border-color: #CDD5DB; }
+  .btn--icon:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .btn--icon.is-on { background: var(--ink); border-color: var(--ink); color: #fff; }
+  /* 点赞 / 收藏：图标 + 数值，各自独立状态 */
+  .btn--stat {
+    gap: 7px; height: 44px; padding: 0 16px; border-radius: 12px;
+    color: var(--ink); background: #fff; border-color: #CDD5DB;
+  }
+  .btn--stat:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .btn--stat b { font-family: var(--font-num); font-size: 12.5px; font-weight: 600; }
+  .btn--stat.is-on { border-color: rgba(42,99,212,.35); background: #F0F5FF; color: var(--brand); }
+  .btn--stat.is-on svg { fill: currentColor; }
+
+  /* 联系方式：点击展开浮层查看 */
+  .contact-pop {
+    position: absolute; z-index: 50; top: calc(100% + 10px); left: 0;
+    width: 300px; padding: 16px 18px; border-radius: 14px;
+    background: #fff; border: 1px solid var(--line);
+    box-shadow: 0 20px 44px -24px rgba(13,26,36,.5);
+  }
+  .contact-pop[hidden] { display: none; }
+  .contact-pop__h { margin: 0 0 4px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .contact-pop__d { margin: 0 0 12px; font-size: 11px; color: var(--ink-4); }
+  .contact-pop__list { display: grid; gap: 8px; }
+  .contact-pop__row {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center;
+    padding: 9px 11px; border-radius: 10px; background: #F5F7F9;
+  }
+  .contact-pop__row span { font-size: 11.5px; color: var(--ink-4); }
+  .contact-pop__row b {
+    font-size: 12.5px; font-weight: 600; color: var(--ink); word-break: break-all;
+    cursor: pointer; position: relative;
+  }
+  .contact-pop__row b:hover { color: var(--brand); }
+  .contact-pop__note { margin: 12px 0 0; font-size: 11px; color: var(--ink-4); line-height: 1.7; }
+
+  .dt-meta {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px;
+    margin-top: 16px; font-size: 12px; color: var(--ink-4);
+  }
+  .dt-meta i { font-style: normal; width: 1px; height: 10px; background: rgba(13,26,36,.14); }
+
+  /* ================= 吸顶标签导航 ================= */
+  .dt-tabs {
+    position: sticky; top: 78px; z-index: 40;
+    background: #fff;
+    border-bottom: 1px solid rgba(13,26,36,.09);
+  }
+  .dt-tabs__in { display: flex; gap: 30px; overflow-x: auto; scrollbar-width: none; }
+  .dt-tabs__in::-webkit-scrollbar { display: none; }
+  .dt-tab {
+    position: relative; flex: none;
+    height: 52px; padding: 0 0; border: 0; background: none; cursor: pointer;
+    font-family: inherit; font-size: 13.5px; font-weight: 500; color: var(--ink-3);
+    transition: color .2s ease;
+  }
+  .dt-tab::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px;
+    background: var(--ink); border-radius: 2px 2px 0 0;
+    transform: scaleX(0); transform-origin: center;
+    transition: transform .28s var(--ease-out);
+  }
+  .dt-tab:hover { color: var(--ink); }
+  .dt-tab.is-on { color: var(--ink); font-weight: 600; }
+  .dt-tab.is-on::after { transform: none; }
+
+  /* ================= 通用区块 ================= */
+  .dt-sec { padding: 56px 0 0; scroll-margin-top: 142px; }
+  .dt-sec__head { max-width: 660px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: .14em;
+    color: var(--ink-4); text-transform: uppercase;
+  }
+  .eyebrow::before { content: ""; width: 14px; height: 2px; border-radius: 2px; background: currentColor; }
+  .dt-h2 { margin: 12px 0 0; font-size: 25px; line-height: 1.4; letter-spacing: -.028em; font-weight: 700; }
+  .dt-sub { margin: 10px 0 0; font-size: 13.5px; line-height: 1.9; color: var(--ink-3); max-width: 62ch; }
+
+  /* 概览横幅 */
+  .banner {
+    position: relative; margin-top: 26px; border-radius: 22px; overflow: hidden;
+    border: 1px solid rgba(13,26,36,.08);
+    background: #22333F;
+  }
+  .banner img { width: 100%; height: 340px; object-fit: cover; display: block; }
+  .banner__in {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 34px 38px; color: #fff;
+    background: linear-gradient(180deg, rgba(10,22,31,.18) 0%, rgba(10,22,31,.62) 48%, rgba(10,22,31,.94) 100%);
+  }
+  .banner__in h3 { margin: 0; font-size: 22px; letter-spacing: -.02em; font-weight: 700; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .banner__in p { margin: 10px 0 0; max-width: 60ch; font-size: 13px; line-height: 1.9; color: rgba(255,255,255,.92); text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+
+  /* 关键指标 */
+  .kv-row {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: 30px; padding-top: 26px;
+    border-top: 1px solid rgba(13,26,36,.1);
+  }
+  .kv { position: relative; padding-left: 24px; }
+  .kv:first-child { padding-left: 0; }
+  .kv + .kv::before {
+    content: ""; position: absolute; left: 0; top: 2px; bottom: 2px;
+    width: 1px; background: rgba(13,26,36,.09);
+  }
+  .kv__n { margin: 0; font-family: var(--font-num); font-size: 26px; font-weight: 650; letter-spacing: -.02em; line-height: 1; }
+  .kv__n span { font-size: 12.5px; font-weight: 600; color: var(--ink-4); margin-left: 4px; }
+  .kv__l { margin: 9px 0 0; font-size: 12px; color: var(--ink-4); }
+
+  /* 卡片网格 —— 图片在上 + 文字 */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .vcard {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px; overflow: hidden;
+    transition: transform .3s var(--ease-out), box-shadow .3s ease, border-color .25s ease;
+  }
+  .vcard:hover {
+    transform: translateY(-3px); border-color: rgba(13,26,36,.16);
+    box-shadow: 0 10px 18px -14px rgba(13,26,36,.3), 0 24px 34px -30px rgba(13,26,36,.45);
+  }
+  .vcard__pic { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: #DDE5EB; }
+  .vcard__pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease-out); }
+  .vcard:hover .vcard__pic img { transform: scale(1.04); }
+  .vcard__body { padding: 16px 18px 20px; }
+  .vcard__t { margin: 0; font-size: 15px; font-weight: 700; letter-spacing: -.015em; }
+  .vcard__d { margin: 8px 0 0; font-size: 12.5px; line-height: 1.85; color: var(--ink-3); }
+
+  /* 现场图（大图 + 左上角文字覆盖） */
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+  .shot-card {
+    position: relative; margin: 0; border-radius: 18px; overflow: hidden;
+    border: 1px solid rgba(13,26,36,.08); background: #22333F;
+  }
+  .shot-card img { width: 100%; height: 260px; object-fit: cover; display: block; transition: transform .7s var(--ease-out); }
+  .shot-card:hover img { transform: scale(1.03); }
+  .shot-card__in {
+    position: absolute; inset: 0; padding: 22px 24px;
+    display: flex; flex-direction: column; justify-content: flex-start;
+    color: #fff;
+    background: linear-gradient(180deg, rgba(10,22,31,.74) 0%, rgba(10,22,31,.42) 44%, rgba(10,22,31,.08) 100%);
+  }
+  .shot-card__in b { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
+  .shot-card__in span { margin-top: 7px; font-size: 12px; line-height: 1.7; color: rgba(255,255,255,.84); max-width: 34ch; }
+
+  /* 技术要点表 */
+  .spec {
+    margin-top: 24px; background: #fff; border: 1px solid var(--line);
+    border-radius: 20px; padding: 8px 26px;
+  }
+  .spec__row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 20px; padding: 15px 0; }
+  .spec__row + .spec__row { border-top: 1px solid rgba(13,26,36,.07); }
+  .spec__k { font-size: 12.5px; color: var(--ink-4); }
+  .spec__v { font-size: 13px; line-height: 1.8; color: var(--ink); }
+  .spec__v em { font-style: normal; color: var(--ink-3); }
+
+  .accept { margin: 18px 0 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+  .accept li {
+    position: relative; padding-left: 22px;
+    font-size: 13px; line-height: 1.85; color: var(--ink-2);
+  }
+  .accept li::before {
+    content: ""; position: absolute; left: 2px; top: 9px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--ink-4);
+  }
+
+  /* 场景轮播 */
+  .scene {
+    position: relative; margin-top: 24px; border-radius: 22px; overflow: hidden;
+    border: 1px solid rgba(13,26,36,.08);
+  }
+  .scene__track { display: flex; transition: transform .55s var(--ease-out); }
+  .scene__slide { position: relative; flex: 0 0 100%; }
+  .scene__slide img { width: 100%; height: 330px; object-fit: cover; display: block; }
+  .scene__in {
+    position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 34px 38px; color: #fff;
+    background: linear-gradient(180deg, rgba(10,22,31,.16) 0%, rgba(10,22,31,.6) 46%, rgba(10,22,31,.93) 100%);
+  }
+  .scene__tag {
+    align-self: flex-start; height: 24px; padding: 0 10px; border-radius: 6px;
+    display: inline-flex; align-items: center;
+    font-size: 11.5px; font-weight: 600; letter-spacing: .02em;
+    color: #fff; background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.26);
+  }
+  .scene__in h3 { margin: 12px 0 0; font-size: 21px; font-weight: 700; letter-spacing: -.02em; text-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .scene__in p { margin: 9px 0 0; max-width: 56ch; font-size: 13px; line-height: 1.85; color: rgba(255,255,255,.92); text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .scene__btns { position: absolute; right: 18px; bottom: 18px; display: flex; gap: 8px; }
+  .scene__btn {
+    width: 36px; height: 36px; display: grid; place-items: center; cursor: pointer;
+    border-radius: 50%; color: #fff;
+    background: rgba(13,26,36,.42); border: 1px solid rgba(255,255,255,.32);
+    transition: background .2s ease, transform .2s var(--ease-out);
+  }
+  .scene__btn:hover { background: rgba(13,26,36,.66); }
+  .scene__btn:active { transform: scale(.94); }
+  .scene__btn svg { width: 14px; height: 14px; }
+  .scene__dots { position: absolute; left: 38px; top: 26px; display: flex; gap: 6px; }
+  .scene__dot { width: 6px; height: 6px; border-radius: 999px; border: 0; padding: 0; cursor: pointer; background: rgba(255,255,255,.42); transition: width .3s var(--ease-out), background .3s ease; }
+  .scene__dot.is-on { width: 18px; background: #fff; }
+
+  /* 能力要求 */
+  .grid-4 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+  .acard {
+    padding: 22px 22px 24px; border-radius: 16px;
+    background: #fff; border: 1px solid var(--line);
+    transition: transform .28s var(--ease-out), border-color .25s ease, box-shadow .3s ease;
+  }
+  .acard:hover { transform: translateY(-3px); border-color: rgba(13,26,36,.16); box-shadow: 0 18px 30px -26px rgba(13,26,36,.5); }
+  .acard__ico {
+    width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center;
+    background: #F0F2F4; border: 1px solid rgba(13,26,36,.07); color: var(--ink-2);
+  }
+  .acard__ico svg { width: 17px; height: 17px; }
+  .acard__t { margin: 14px 0 0; font-size: 14px; font-weight: 650; letter-spacing: -.012em; }
+  .acard__d { margin: 7px 0 0; font-size: 12.5px; line-height: 1.8; color: var(--ink-3); }
+
+  /* 对接流程 */
+  .flow {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0; margin-top: 26px;
+  }
+  .flow__i { position: relative; padding: 0 20px 0 0; }
+  .flow__i::after {
+    content: ""; position: absolute; top: 13px; left: 30px; right: 6px; height: 1px;
+    background: rgba(13,26,36,.14);
+  }
+  .flow__i:last-child::after { display: none; }
+  .flow__no {
+    position: relative; z-index: 1;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: var(--font-num); font-size: 11.5px; font-weight: 700;
+    color: var(--ink); background: #fff; border: 1px solid rgba(13,26,36,.16);
+  }
+  .flow__t { margin: 14px 0 0; font-size: 13.5px; font-weight: 650; }
+  .flow__d { margin: 6px 0 0; font-size: 12px; line-height: 1.75; color: var(--ink-3); }
+
+  /* 资料下载 */
+  .grid-2--files { gap: 14px; }
+  .file {
+    display: flex; align-items: center; gap: 16px;
+    padding: 20px 22px; border-radius: 16px; text-decoration: none;
+    background: #fff; border: 1px solid var(--line); color: inherit;
+    transition: transform .28s var(--ease-out), border-color .25s ease, box-shadow .3s ease;
+  }
+  .file:hover { transform: translateY(-2px); border-color: rgba(13,26,36,.16); box-shadow: 0 18px 30px -26px rgba(13,26,36,.5); }
+  .file__ico {
+    flex: none; width: 40px; height: 40px; border-radius: 12px;
+    display: grid; place-items: center;
+    background: #F0F2F4; border: 1px solid rgba(13,26,36,.07); color: var(--ink-2);
+  }
+  .file__ico svg { width: 18px; height: 18px; }
+  .file__txt { flex: 1 1 auto; min-width: 0; display: block; }
+  .file__t { display: block; margin: 0; font-size: 14px; font-weight: 650; }
+  .file__d { display: block; margin: 5px 0 0; font-size: 12px; line-height: 1.5; color: var(--ink-4); }
+  .file__go { flex: none; color: var(--ink-4); display: grid; place-items: center; transition: color .2s ease, transform .25s var(--ease-out); }
+  .file__go svg { width: 16px; height: 16px; }
+  .file:hover .file__go { color: var(--ink); transform: translateX(3px); }
+
+  /* 相关项目 */
+  .rel { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 24px; }
+  .rel__card {
+    display: block; text-decoration: none; color: inherit;
+    background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    transition: transform .28s var(--ease-out), border-color .25s ease, box-shadow .3s ease;
+  }
+  .rel__card:hover { transform: translateY(-3px); border-color: rgba(13,26,36,.16); box-shadow: 0 18px 30px -26px rgba(13,26,36,.5); }
+  .rel__pic { margin: 0; aspect-ratio: 16 / 10; overflow: hidden; background: #DDE5EB; }
+  .rel__pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s var(--ease-out); }
+  .rel__card:hover .rel__pic img { transform: scale(1.04); }
+  .rel__body { padding: 13px 15px 15px; }
+  .rel__t { margin: 0; font-size: 13.5px; font-weight: 650; line-height: 1.55; }
+  .rel__d { margin: 7px 0 0; font-size: 11.5px; color: var(--ink-4); }
+
+  /* 底部 CTA */
+  .cta {
+    margin-top: 64px;
+    display: flex; align-items: center; justify-content: space-between; gap: 28px;
+    padding: 32px 34px; border-radius: 20px;
+    background: #fff; border: 1px solid var(--line);
+  }
+  .cta__t { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: -.02em; }
+  .cta__d { margin: 9px 0 0; font-size: 13px; line-height: 1.8; color: var(--ink-3); }
+  .cta__acts { flex: none; display: flex; gap: 10px; }
+
+  /* 论坛交流：与项目内容明显分割的独立交流区 */
+  .forum {
+    margin-top: 72px; scroll-margin-top: 74px;
+    padding: 34px 34px 32px; border-radius: 22px;
+    background: #F1F4F7; border: 1px solid rgba(13,26,36,.06);
+  }
+  .forum__head { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; }
+  .forum__eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 600; letter-spacing: .14em; color: var(--ink-4);
+  }
+  .forum__eyebrow::before, .forum__eyebrow::after {
+    content: ""; width: 18px; height: 1px; background: rgba(13,26,36,.18);
+  }
+  .forum__head h2 { margin: 0; font-size: 22px; letter-spacing: -.024em; font-weight: 700; }
+  .forum__head p { margin: 2px 0 0; font-size: 12.5px; line-height: 1.7; color: var(--ink-4); }
+  .forum__count {
+    flex: none; font-size: 11.5px; color: var(--brand);
+    padding: 4px 11px; border-radius: 999px; background: rgba(42,99,212,.08);
+  }
+  .forum__list { margin-top: 24px; display: grid; gap: 12px; }
+  .forum__item {
+    padding: 17px 20px; border-radius: 14px;
+    background: #fff; border: 1px solid var(--line);
+  }
+  /* 回复相对提问缩进，形成对话层级 */
+  .forum__item--author { margin-left: 30px; background: #F7FAFF; border-color: rgba(42,99,212,.16); }
+  .forum__meta { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink-4); }
+  .forum__avatar {
+    width: 26px; height: 26px; border-radius: 50%; flex: none;
+    display: grid; place-items: center; font-size: 11px; font-weight: 600;
+    color: var(--ink-2); background: #E9EEF3;
+  }
+  .forum__item--author .forum__avatar { color: #fff; background: var(--brand); }
+  .forum__who { color: var(--ink-2); font-weight: 600; }
+  .forum__badge {
+    padding: 2px 6px; border-radius: 5px; font-size: 10px;
+    color: var(--brand); background: rgba(42,99,212,.1);
+  }
+  .forum__tx { margin: 10px 0 0; font-size: 13px; line-height: 1.85; color: var(--ink-2); }
+  .forum__act {
+    margin-top: 11px; display: inline-flex; align-items: center; gap: 5px;
+    height: 28px; padding: 0 11px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 500; color: var(--ink-3);
+    background: #fff; border: 1px solid rgba(13,26,36,.1);
+  }
+  .forum__act:hover { color: var(--brand); border-color: rgba(42,99,212,.3); background: #F7FAFF; }
+  .forum__act svg { width: 13px; height: 13px; }
+  .forum__form {
+    margin-top: 22px; padding: 20px; border-radius: 16px;
+    background: #fff; border: 1px solid var(--line);
+  }
+  .forum__form textarea {
+    width: 100%; min-height: 92px; resize: vertical; padding: 12px 14px;
+    border: 1px solid #CDD5DB; border-radius: 12px; outline: none;
+    font-family: inherit; font-size: 13px; line-height: 1.7; color: var(--ink); background: #fff;
+  }
+  .forum__form textarea:focus { border-color: var(--brand); }
+  .forum__form-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  .forum__hint { font-size: 11.5px; color: var(--ink-4); }
+  .forum__send {
+    flex: none; height: 38px; padding: 0 20px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 12.5px; font-weight: 600; color: #fff;
+    background: var(--brand-2); border: 0;
+  }
+  .forum__send:hover { filter: brightness(1.05); }
+
+  /* 细页脚 */
+  .dt-foot {
+    margin-top: 52px; padding: 26px 0 40px;
+    border-top: 1px solid rgba(13,26,36,.08);
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 18px;
+  }
+  .dt-foot p { margin: 0; font-size: 11.5px; line-height: 1.85; color: var(--ink-4); }
+  .dt-foot__org { color: var(--ink-2); }
+  .dt-foot__top {
+    flex: none; display: inline-flex; align-items: center; gap: 6px;
+    height: 34px; padding: 0 15px; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 12px; color: var(--ink-2);
+    background: #fff; border: 1px solid #CDD5DB;
+    transition: background .2s ease, border-color .2s ease;
+  }
+  .dt-foot__top:hover { background: #F7F8F9; border-color: #B7C1C9; }
+  .dt-foot__top svg { width: 12px; height: 12px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 32px; z-index: 100;
+    transform: translate(-50%, 10px); opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 9px;
+    padding: 12px 18px; border-radius: 999px;
+    font-size: 13px; color: #fff; background: rgba(13,26,36,.92);
+    transition: opacity .28s ease, transform .34s var(--ease-out);
+  }
+  .toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ================= 响应式 ================= */
+  @media (max-width: 1080px) {
+    .dt-page { --gutter: 32px; }
+    .rel { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 960px) {
+    .dt-hero { grid-template-columns: 1fr; gap: 26px; }
+    .dt-shot__main { aspect-ratio: 16 / 9; }
+    .dt-title { font-size: 27px; }
+  }
+  @media (max-width: 860px) {
+    .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 22px; }
+    .flow__i:nth-child(2)::after { display: none; }
+    .banner img { height: 300px; }
+    .scene__slide img { height: 300px; }
+  }
+  @media (max-width: 700px) {
+    .dt-page { --gutter: 20px; }
+    .dt-main { padding-top: 58px; }
+    .dt-tabs { top: 58px; }
+    .dt-tabs__in { gap: 22px; }
+    .dt-tab { height: 46px; font-size: 13px; }
+    .dt-title { font-size: 23px; }
+    /* 属性改成上下两行，避免表单式挤压 */
+    .dt-attr { grid-template-columns: 1fr; gap: 3px; }
+    .dt-attrs { gap: 13px; }
+    /* 认领占整行，其余按钮自动换行 */
+    .dt-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .dt-acts .btn--pri { width: 100%; }
+    .kv-row { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 20px; }
+    .kv:nth-child(3) { padding-left: 0; }
+    .kv:nth-child(3)::before { display: none; }
+    .grid-3, .grid-4, .grid-2, .rel { grid-template-columns: 1fr; }
+    .spec { padding: 4px 18px; }
+    .spec__row { grid-template-columns: 1fr; gap: 6px; padding: 13px 0; }
+    .banner img { height: 240px; }
+    .banner__in { padding: 22px 22px; }
+    .banner__in h3 { font-size: 18px; }
+    .scene__slide img { height: 260px; }
+    .scene__in { padding: 22px 22px; }
+    .scene__in h3 { font-size: 18px; }
+    .scene__dots { left: 22px; top: 18px; }
+    .cta { flex-direction: column; align-items: flex-start; padding: 24px 22px; gap: 18px; }
+    .cta__acts { width: 100%; }
+    .cta__acts .btn { flex: 1 1 0; }
+    .dt-foot { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .shot-card img, .vcard__pic { height: auto; }
+    .search { width: 38px; height: 38px; padding: 0; justify-content: center; }
+    .search input { display: none; }
+    .search:focus-within { width: 38px; }
+    .appbar { gap: 5px; }
+  }
+</style>
+</head>
+<body class="dt-page">
+
+<div class="topbar-glass" aria-hidden="true"></div>
+
+<!-- ============ 顶栏 ============ -->
+<header class="topbar" id="topbar">
+  <div class="nav">
+    <a class="brand" href="index.html">
+      <span class="brand__name">浑南校企融合平台</span>
+    </a>
+
+    <div class="appbar">
+      <label class="search">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="7.2" cy="7.2" r="4.6"/><path d="M10.7 10.7L14 14"/></svg>
+        <input type="search" placeholder="搜索需求、案例、技术方向" aria-label="站内搜索" />
+      </label>
+
+      <button class="ibtn" type="button" aria-label="收藏夹" title="收藏夹">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 3.4h9.2a.8.8 0 01.8.8v12l-5.4-3.6-5.4 3.6v-12a.8.8 0 01.8-.8z"/></svg>
+        <span class="ibtn__badge">3</span>
+      </button>
+
+      <a class="ibtn" href="projects.html" aria-label="项目中心">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M10 4.2v11.6M4.2 10h11.6"/></svg>
+      </a>
+
+      <button class="ibtn" type="button" aria-label="通知">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8.4a4 4 0 118 0c0 3.1 1.1 4.6 1.6 5.2.3.4 0 .9-.5.9H4.9c-.5 0-.8-.5-.5-.9.5-.6 1.6-2.1 1.6-5.2z"/><path d="M8.2 16.6a2 2 0 003.6 0"/></svg>
+      </button>
+
+      <a class="avatar" href="profile.html" aria-label="个人中心" title="个人中心">
+        <img src="assets/avatar.jpg" alt="头像" />
+      </a>
+    </div>
+  </div>
+</header>
+
+<main class="dt-main">
+
+ <div class="dt-top">
+  <div class="wrap">
+    <nav class="crumb" aria-label="面包屑">
+      <a href="index.html">首页</a><i>/</i>
+      <a href="projects.html">项目中心</a><i>/</i>
+      <a href="projects.html#enterprise">企业需求</a><i>/</i>
+      <b>铸件表面缺陷视觉检测</b>
+    </nav>
+  </div>
+
+  <!-- ============ 头图 + 标题 ============ -->
+  <div class="wrap">
+    <section class="dt-hero">
+      <div class="dt-shot">
+        <figure class="dt-shot__main">
+          <img id="heroImg" src="assets/bg/b01.jpg" alt="打磨线视觉检测工位" />
+          <span class="dt-shot__idx" id="heroIdx">1 / 3</span>
+        </figure>
+        <div class="dt-shot__thumbs" id="heroThumbs">
+          <button class="dt-thumb is-on" type="button" data-src="assets/bg/b01.jpg"><img src="assets/bg/b01.jpg" alt="" /></button>
+          <button class="dt-thumb" type="button" data-src="assets/bg/b11.jpg"><img src="assets/bg/b11.jpg" alt="" /></button>
+          <button class="dt-thumb" type="button" data-src="assets/bg/b09.jpg"><img src="assets/bg/b09.jpg" alt="" /></button>
+        </div>
+      </div>
+
+      <div class="dt-head">
+        <div class="dt-chips">
+          <span class="chip">企业需求</span>
+          <span class="chip chip--hot">急寻团队</span>
+          <span class="chip chip--id">QN-2026-0182</span>
+        </div>
+
+        <h1 class="dt-title">铸件表面缺陷视觉检测，<br />产线节拍 45 秒</h1>
+
+        <p class="dt-keys">
+          <span>机器视觉</span><i>|</i><span>缺陷检测</span><i>|</i><span>产线集成</span><i>|</i><span>边缘推理</span>
+        </p>
+
+        <dl class="dt-attrs">
+          <div class="dt-attr"><dt>发布方</dt><dd><b>沈阳盛京精工机械有限公司</b> <span>· 已核验营业执照</span></dd></div>
+          <div class="dt-attr"><dt>所属领域</dt><dd><div class="dt-attr__chips"><span class="tag-sm">智能制造</span><span class="tag-sm">质量检测</span></div></dd></div>
+          <div class="dt-attr"><dt>预算区间</dt><dd><b>15–25 万</b> <span>含硬件、软件与现场实施</span></dd></div>
+          <div class="dt-attr"><dt>期望周期</dt><dd><b>8 周内进场</b> <span>验收后进入年度框架</span></dd></div>
+          <div class="dt-attr"><dt>对接状态</dt><dd>招募中 · 已推送 <b>6</b> 支团队，<b>2</b> 支已提交方案</dd></div>
+        </dl>
+
+        <div class="dt-acts">
+          <span class="contact-wrap" style="position:relative;display:inline-flex;">
+            <button class="btn btn--pri" type="button" id="contactBtn" aria-expanded="false">合作咨询</button>
+            <div class="contact-pop" id="contactPop" hidden>
+              <p class="contact-pop__h">对接联系方式</p>
+              <p class="contact-pop__d">发布方留下的联系方式，点击可复制</p>
+              <div class="contact-pop__list" id="contactPopList"></div>
+              <p class="contact-pop__note">平台不会公开未发布的信息；如需对接也可以通过「提问」联系。</p>
+            </div>
+          </span>
+          <button class="btn btn--sec" type="button" id="askTopBtn">提问</button>
+          <button class="btn btn--stat" type="button" id="likeBtn" aria-label="点赞" title="点赞">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 17s-6.2-3.7-6.2-8A3.5 3.5 0 0110 6.6 3.5 3.5 0 0116.2 9c0 4.3-6.2 8-6.2 8z"/></svg>
+            <b id="likeCount">128</b>
+          </button>
+          <button class="btn btn--stat" type="button" id="favBtn" aria-label="收藏" title="收藏">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 3.4h9.2a.8.8 0 01.8.8v12l-5.4-3.6-5.4 3.6v-12a.8.8 0 01.8-.8z"/></svg>
+            <b id="favCount">46</b>
+          </button>
+          <button class="btn btn--icon" type="button" id="shareBtn" aria-label="分享" title="复制链接">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.4 11.6l3.2-3.2"/><path d="M7.2 9.4L5.6 11a2.9 2.9 0 004.1 4.1l1.6-1.6"/><path d="M12.8 10.6L14.4 9a2.9 2.9 0 00-4.1-4.1L8.7 6.5"/></svg>
+          </button>
+        </div>
+
+        <div class="dt-meta">
+          <span>3 天前发布</span><i></i>
+          <span>浏览 1,284</span><i></i>
+          <span>需求编号可在对接工作区查询</span>
+        </div>
+      </div>
+    </section>
+  </div>
+ </div>
+
+  <!-- ============ 吸顶导航 ============ -->
+  <div class="dt-tabs" id="tabs">
+    <div class="wrap dt-tabs__in">
+      <button class="dt-tab is-on" type="button" data-target="overview">需求概况</button>
+      <button class="dt-tab" type="button" data-target="tech">技术要点</button>
+      <button class="dt-tab" type="button" data-target="site">现场情况</button>
+      <button class="dt-tab" type="button" data-target="scene">应用场景</button>
+      <button class="dt-tab" type="button" data-target="ability">能力要求</button>
+      <button class="dt-tab" type="button" data-target="flow">对接流程</button>
+      <button class="dt-tab" type="button" data-target="files">相关资料</button>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- ============ 需求概况 ============ -->
+    <section class="dt-sec" id="overview">
+      <div class="dt-sec__head">
+        <span class="eyebrow">需求概况</span>
+        <h2 class="dt-h2">两条打磨线仍靠人眼，漏检率 8%</h2>
+        <p class="dt-sub">铸件经落砂、打磨后进入终检，目前由 2 名目检员逐件翻检。裂纹与砂眼在油污反光下不易发现，客户退货里 6 成来自这两类缺陷。企业希望用工业相机加轻量模型替代人工目检，误检控制在 3% 以内，并可直连现有 PLC 不停线改造。</p>
+      </div>
+
+      <div class="banner">
+        <img src="assets/bg/b11.jpg" alt="打磨线现场" />
+        <div class="banner__in">
+          <h3>不停线、不占道、不改现有产线节拍</h3>
+          <p>相机与光源装在现有工位上方，边缘推理盒放在电控柜内，NG 件通过现有气动剔除机构送往返修框。改造只需 1 个周末的停机窗口。</p>
+        </div>
+      </div>
+
+      <div class="kv-row">
+        <div class="kv"><p class="kv__n">45<span>秒</span></p><p class="kv__l">单件检测节拍</p></div>
+        <div class="kv"><p class="kv__n">≤3<span>%</span></p><p class="kv__l">误检率上限</p></div>
+        <div class="kv"><p class="kv__n">0.3<span>mm</span></p><p class="kv__l">最小可辨识缺陷</p></div>
+        <div class="kv"><p class="kv__n">8<span>周</span></p><p class="kv__l">进场到验收</p></div>
+      </div>
+
+      <div class="grid-3">
+        <article class="vcard">
+          <figure class="vcard__pic"><img src="assets/bg/b01.jpg" alt="待检铸件" loading="lazy" /></figure>
+          <div class="vcard__body">
+            <h3 class="vcard__t">检测对象</h3>
+            <p class="vcard__d">球墨铸铁件，以变速箱壳体、支架类为主，单件 0.8–4.2kg，表面有油污与型砂残留。</p>
+          </div>
+        </article>
+        <article class="vcard">
+          <figure class="vcard__pic"><img src="assets/bg/b09.jpg" alt="缺陷样本复核" loading="lazy" /></figure>
+          <div class="vcard__body">
+            <h3 class="vcard__t">缺陷类型</h3>
+            <p class="vcard__d">裂纹、气孔、砂眼、缺肉、错箱五类，其中裂纹与砂眼占退货原因的 6 成。</p>
+          </div>
+        </article>
+        <article class="vcard">
+          <figure class="vcard__pic"><img src="assets/bg/b11.jpg" alt="产线工位" loading="lazy" /></figure>
+          <div class="vcard__body">
+            <h3 class="vcard__t">产线约束</h3>
+            <p class="vcard__d">两条打磨线共 4 个终检工位，节拍 45 秒，设备不落地占道，改造窗口只有一个周末。</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 技术要点 ============ -->
+    <section class="dt-sec" id="tech">
+      <div class="dt-sec__head">
+        <span class="eyebrow">技术要点</span>
+        <h2 class="dt-h2">成像、算力、通信三块先说清楚</h2>
+        <p class="dt-sub">下列参数由企业设备科与工艺科共同确认，属于硬性要求；带“建议”的条目可协商。</p>
+      </div>
+
+      <div class="spec">
+        <div class="spec__row"><div class="spec__k">成像方式</div><div class="spec__v">线扫相机 + 环形光与条形光组合 <em>（建议 2 组光源交替，适应油污反光）</em></div></div>
+        <div class="spec__row"><div class="spec__k">分辨率要求</div><div class="spec__v">单件成像 ≥ 500 万像素，最小缺陷 0.3mm 可辨</div></div>
+        <div class="spec__row"><div class="spec__k">算力平台</div><div class="spec__v">边缘推理盒 ≥ 20 TOPS，或工控机 + 独立显卡；整机功率 ≤ 300W</div></div>
+        <div class="spec__row"><div class="spec__k">模型要求</div><div class="spec__v">轻量检测模型，单件推理 ≤ 300ms；支持现场增量学习，样本由企业提供</div></div>
+        <div class="spec__row"><div class="spec__k">通信协议</div><div class="spec__v">Modbus TCP 与 Profinet 任选其一，需直连现有西门子 S7-1200</div></div>
+        <div class="spec__row"><div class="spec__k">数据留存</div><div class="spec__v">缺陷图像本地留存 90 天，判定结果进企业 MES，可按工位与班次导出</div></div>
+        <div class="spec__row"><div class="spec__k">安装条件</div><div class="spec__v">工位上方可用净空 1.4m，电控柜预留 2 个 220V 插座与 1 个网口</div></div>
+        <div class="spec__row"><div class="spec__k">验收环境</div><div class="spec__v">车间温度 5–38℃，粉尘与油雾环境，设备需满足 IP54</div></div>
+      </div>
+
+      <h3 class="dt-h2" style="font-size:19px;margin-top:34px">验收标准</h3>
+      <ul class="accept">
+        <li>抽样 2000 件，漏检率 ≤ 1%，误检率 ≤ 3%（以企业质检科复判为基准）</li>
+        <li>单件检测节拍 ≤ 45 秒，不打断现有产线节拍；NG 剔除准确率 ≥ 99%</li>
+        <li>缺陷图像与判定结果可按工位、班次、批次查询与导出</li>
+        <li>现场连续运行 72 小时无中断、无重启，异常可自动恢复</li>
+        <li>交付源码与部署文档，企业可自行更换模型与调整阈值</li>
+      </ul>
+    </section>
+
+    <!-- ============ 现场情况 ============ -->
+    <section class="dt-sec" id="site">
+      <div class="dt-sec__head">
+        <span class="eyebrow">现场情况</span>
+        <h2 class="dt-h2">四个工位的现状</h2>
+        <p class="dt-sub">企业已提供现场照片与工位草图，正式对接后可安排进厂勘查。</p>
+      </div>
+
+      <div class="grid-2">
+        <figure class="shot-card">
+          <img src="assets/bg/b11.jpg" alt="打磨线现场" loading="lazy" />
+          <div class="shot-card__in">
+            <b>打磨一线终检位</b>
+            <span>现有 2 名目检员，工位空间 1.6m × 2.2m，台面高度 850mm</span>
+          </div>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/bg/b01.jpg" alt="机器人打磨单元" loading="lazy" />
+          <div class="shot-card__in">
+            <b>机器人打磨单元</b>
+            <span>两台打磨机器人，单件 42 秒，改造后需与检测节拍对齐</span>
+          </div>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/bg/b09.jpg" alt="校内试跑工位" loading="lazy" />
+          <div class="shot-card__in">
+            <b>校内试跑工位</b>
+            <span>团队可先在校内复现检测工位，打出与现场一致的光照条件</span>
+          </div>
+        </figure>
+        <figure class="shot-card">
+          <img src="assets/bg/b02.jpg" alt="样本标注现场" loading="lazy" />
+          <div class="shot-card__in">
+            <b>样本标注现场</b>
+            <span>企业提供 480 张脱敏缺陷样本，随需求同步开放给已认领团队</span>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 应用场景 ============ -->
+    <section class="dt-sec" id="scene">
+      <div class="dt-sec__head">
+        <span class="eyebrow">应用场景</span>
+        <h2 class="dt-h2">一套设备覆盖三种检测场景</h2>
+        <p class="dt-sub">同一套硬件通过切换任务配置，覆盖终检、抽检与出货复核。</p>
+      </div>
+
+      <div class="scene" id="sceneBox">
+        <div class="scene__dots" id="sceneDots">
+          <button class="scene__dot is-on" type="button" aria-label="场景一"></button>
+          <button class="scene__dot" type="button" aria-label="场景二"></button>
+          <button class="scene__dot" type="button" aria-label="场景三"></button>
+        </div>
+
+        <div class="scene__track" id="sceneTrack">
+          <div class="scene__slide">
+            <img src="assets/bg/b11.jpg" alt="打磨线终检" />
+            <div class="scene__in">
+              <span class="scene__tag">场景一</span>
+              <h3>打磨线终检</h3>
+              <p>每件必检，判定为 NG 的工件由现有气动机构自动剔除到返修框，检测结果实时回写 MES。</p>
+            </div>
+          </div>
+          <div class="scene__slide">
+            <img src="assets/bg/b02.jpg" alt="毛坯抽检" />
+            <div class="scene__in">
+              <span class="scene__tag">场景二</span>
+              <h3>毛坯抽检</h3>
+              <p>按批次抽样检测，输出缺陷类型分布与位置热力图，帮助工艺科定位是哪一道工序引入的缺陷。</p>
+            </div>
+          </div>
+          <div class="scene__slide">
+            <img src="assets/bg/b09.jpg" alt="出厂复核" />
+            <div class="scene__in">
+              <span class="scene__tag">场景三</span>
+              <h3>出厂复核</h3>
+              <p>出货前复核与三坐标测量结果比对，自动生成出货检测报告，随批次归档。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="scene__btns">
+          <button class="scene__btn" type="button" id="scenePrev" aria-label="上一场景">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3L5 8l5 5"/></svg>
+          </button>
+          <button class="scene__btn" type="button" id="sceneNext" aria-label="下一场景">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3l5 5-5 5"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 能力要求 ============ -->
+    <section class="dt-sec" id="ability">
+      <div class="dt-sec__head">
+        <span class="eyebrow">能力要求</span>
+        <h2 class="dt-h2">希望团队具备的六项能力</h2>
+        <p class="dt-sub">不要求全部由一支团队独立完成，可分模块联合申报，平台负责编码归类与联合对接。</p>
+      </div>
+
+      <div class="grid-4">
+        <article class="acard">
+          <div class="acard__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="5" width="14.8" height="10" rx="2"/><circle cx="10" cy="10" r="3"/></svg></div>
+          <h3 class="acard__t">工业视觉</h3>
+          <p class="acard__d">相机、光源、镜头选型与打光试验，能在油污反光件上稳定成像。</p>
+        </article>
+        <article class="acard">
+          <div class="acard__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16V9M8 16V4M13 16v-5M17 16v-8"/></svg></div>
+          <h3 class="acard__t">缺陷检测模型</h3>
+          <p class="acard__d">小样本训练与增量学习，五类缺陷可在两周内完成初版标注训练。</p>
+        </article>
+        <article class="acard">
+          <div class="acard__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="12" height="12" rx="2"/><path d="M7.4 10h5.2M10 7.4v5.2"/></svg></div>
+          <h3 class="acard__t">边缘部署</h3>
+          <p class="acard__d">模型量化与实时推理优化，单件推理压到 300ms 以内。</p>
+        </article>
+        <article class="acard">
+          <div class="acard__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h4l2.2-5 3.2 10L14.6 10H17"/></svg></div>
+          <h3 class="acard__t">产线集成</h3>
+          <p class="acard__d">PLC 通信与剔除机构联动，能在周末停机窗口内完成安装调试。</p>
+        </article>
+        <article class="acard">
+          <div class="acard__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.6" y="3.6" width="14.8" height="12.8" rx="2"/><path d="M2.6 8h14.8M6.6 12h3"/></svg></div>
+          <h3 class="acard__t">数据看板</h3>
+          <p class="acard__d">缺陷分布、班次统计与趋势看板，替换现有纸质交接记录。</p>
+        </article>
+        <article class="acard">
+          <div class="acard__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3.2l6 2.4v4.6c0 3.2-2.4 5.4-6 6.6-3.6-1.2-6-3.4-6-6.6V5.6z"/><path d="M7.6 10l1.8 1.8 3.2-3.4"/></svg></div>
+          <h3 class="acard__t">现场实施</h3>
+          <p class="acard__d">不停线安装与 72 小时稳定性验证，验收资料齐全可归档。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 对接流程 ============ -->
+    <section class="dt-sec" id="flow">
+      <div class="dt-sec__head">
+        <span class="eyebrow">对接流程</span>
+        <h2 class="dt-h2">从认领到进场，四步</h2>
+        <p class="dt-sub">平台全程留痕，每个节点的联系人、时间与产出物都能在对接工作区查到。</p>
+      </div>
+
+      <div class="flow">
+        <div class="flow__i">
+          <div class="flow__no">01</div>
+          <h3 class="flow__t">提交对接意向</h3>
+          <p class="flow__d">团队提交方案要点与相关案例，平台 1 个工作日内完成编码归类并转给企业。</p>
+        </div>
+        <div class="flow__i">
+          <div class="flow__no">02</div>
+          <h3 class="flow__t">需求澄清会</h3>
+          <p class="flow__d">线上 45 分钟，企业工艺科与设备科同时在场，当场确认检测标准与边界。</p>
+        </div>
+        <div class="flow__i">
+          <div class="flow__no">03</div>
+          <h3 class="flow__t">现场勘查与试跑</h3>
+          <p class="flow__d">3–5 天，带样机进厂打光取样，输出试跑报告与漏检、误检实测数据。</p>
+        </div>
+        <div class="flow__i">
+          <div class="flow__no">04</div>
+          <h3 class="flow__t">方案报价与合同</h3>
+          <p class="flow__d">按试跑结果报价，合同附验收标准；验收通过后进入企业年度服务框架。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 相关资料 ============ -->
+    <section class="dt-sec" id="files">
+      <div class="dt-sec__head">
+        <span class="eyebrow">相关资料</span>
+        <h2 class="dt-h2">对接前可以先看的四份材料</h2>
+        <p class="dt-sub">登录后可下载完整版；样本集已脱敏，仅用于模型训练与效果验证。</p>
+      </div>
+
+      <div class="grid-2 grid-2--files">
+        <a class="file" href="#">
+          <span class="file__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5.4 2.6h6l3.2 3.2v11.6H5.4z"/><path d="M11.2 2.8v3.2h3.2"/><path d="M7.6 10.6h4.8M7.6 13.4h3.4"/></svg></span>
+          <span class="file__txt">
+            <span class="file__t">需求说明书 V1.2</span>
+            <span class="file__d">PDF · 1.8 MB · 含检测标准与工位草图</span>
+          </span>
+          <span class="file__go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4v9.2M4.6 9.4L8 12.8l3.4-3.4"/></svg></span>
+        </a>
+        <a class="file" href="#">
+          <span class="file__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="4" width="14.4" height="11.2" rx="1.8"/><circle cx="7.6" cy="8" r="1.4"/><path d="M3.4 13.4l3.8-3.4 3 2.6 2.8-2.4 3.6 3"/></svg></span>
+          <span class="file__txt">
+            <span class="file__t">现场照片与工位图</span>
+            <span class="file__d">ZIP · 12 张 · 含电控柜与照明条件</span>
+          </span>
+          <span class="file__go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4v9.2M4.6 9.4L8 12.8l3.4-3.4"/></svg></span>
+        </a>
+        <a class="file" href="#">
+          <span class="file__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="2.8" width="14.4" height="14.4" rx="2"/><path d="M6.4 7.4h7.2M6.4 10h7.2M6.4 12.6h4.4"/></svg></span>
+          <span class="file__txt">
+            <span class="file__t">缺陷样本集（脱敏）</span>
+            <span class="file__d">ZIP · 480 张 · 五类缺陷已标注</span>
+          </span>
+          <span class="file__go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4v9.2M4.6 9.4L8 12.8l3.4-3.4"/></svg></span>
+        </a>
+        <a class="file" href="#">
+          <span class="file__ico"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.8l6.4 3.2L10 9.2 3.6 6z"/><path d="M3.6 10L10 13.2 16.4 10"/><path d="M3.6 13.6L10 16.8l6.4-3.2"/></svg></span>
+          <span class="file__txt">
+            <span class="file__t">对接与验收模板</span>
+            <span class="file__d">DOCX · 需求确认单、验收记录表</span>
+          </span>
+          <span class="file__go"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3.4v9.2M4.6 9.4L8 12.8l3.4-3.4"/></svg></span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ============ 相关项目 ============ -->
+    <section class="dt-sec">
+      <div class="dt-sec__head">
+        <span class="eyebrow">相关项目</span>
+        <h2 class="dt-h2">同一片区的其他需求</h2>
+      </div>
+
+      <div class="rel">
+        <a class="rel__card" href="projects.html#enterprise">
+          <figure class="rel__pic"><img src="assets/bg/b07.jpg" alt="" loading="lazy" /></figure>
+          <div class="rel__body">
+            <h3 class="rel__t">32 台老机床的数据采集与 OEE 看板</h3>
+            <p class="rel__d">信息技术 · 20–30 万</p>
+          </div>
+        </a>
+        <a class="rel__card" href="projects.html#enterprise">
+          <figure class="rel__pic"><img src="assets/bg/b05.jpg" alt="" loading="lazy" /></figure>
+          <div class="rel__body">
+            <h3 class="rel__t">换热器焊接工艺参数寻优</h3>
+            <p class="rel__d">新材料 · 10–15 万</p>
+          </div>
+        </a>
+        <a class="rel__card" href="projects.html#enterprise">
+          <figure class="rel__pic"><img src="assets/bg/b12.jpg" alt="" loading="lazy" /></figure>
+          <div class="rel__body">
+            <h3 class="rel__t">立体库 12 台 AGV 的多车调度算法</h3>
+            <p class="rel__d">智能制造 · 25–40 万</p>
+          </div>
+        </a>
+        <a class="rel__card" href="projects.html#academy">
+          <figure class="rel__pic"><img src="assets/bg/b10.jpg" alt="" loading="lazy" /></figure>
+          <div class="rel__body">
+            <h3 class="rel__t">铸件缺陷检测算法与样本库</h3>
+            <p class="rel__d">高校团队 · 可授权</p>
+          </div>
+        </a>
+      </div>
+
+      <div class="cta">
+        <div>
+          <h3 class="cta__t">你是团队？带上方案来认领</h3>
+          <p class="cta__d">提交方案要点与相关案例即可参与，平台会在 1 个工作日内完成编码归类并转给企业。</p>
+        </div>
+        <div class="cta__acts">
+          <button class="btn btn--pri" type="button" data-join>提交方案</button>
+          <a class="btn btn--sec" href="projects.html">返回项目中心</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 论坛交流 ============ -->
+    <section class="forum" id="forum">
+      <div class="forum__head">
+        <span class="forum__eyebrow">DISCUSSION</span>
+        <h2>论坛交流</h2>
+        <p>有疑问就在这里提问，作者与企业对接人会陆续回复。</p>
+        <span class="forum__count" id="forumCount">3 条讨论</span>
+      </div>
+
+      <div class="forum__list" id="forumList">
+        <article class="forum__item">
+          <div class="forum__meta">
+            <span class="forum__avatar">李</span>
+            <span class="forum__who">李工</span><span>· 2 天前</span>
+          </div>
+          <p class="forum__tx">现场相机安装位置大概要多高？打磨线振动比较大，怕影响成像稳定性。</p>
+          <button class="forum__act" type="button" data-reply>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.8l-4.3-4.1a2.6 2.6 0 013.6-3.7l.7.7.7-.7a2.6 2.6 0 013.6 3.7z"/></svg>
+            回复
+          </button>
+        </article>
+        <article class="forum__item forum__item--author">
+          <div class="forum__meta">
+            <span class="forum__avatar">作</span>
+            <span class="forum__who">项目作者</span><span class="forum__badge">作者回复</span><span>· 1 天前</span>
+          </div>
+          <p class="forum__tx">建议架在距工件 80–100cm 的横梁上，配防尘罩；振动主要影响支架，我们用带阻尼的万向节固定，现场可先做一周试点。</p>
+          <button class="forum__act" type="button" data-reply>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.8l-4.3-4.1a2.6 2.6 0 013.6-3.7l.7.7.7-.7a2.6 2.6 0 013.6 3.7z"/></svg>
+            回复
+          </button>
+        </article>
+        <article class="forum__item">
+          <div class="forum__meta">
+            <span class="forum__avatar">王</span>
+            <span class="forum__who">王老师</span><span>· 6 小时前</span>
+          </div>
+          <p class="forum__tx">样本库目前覆盖哪几类缺陷？如果考虑用公开数据集做迁移，是否可以开放接口？</p>
+          <button class="forum__act" type="button" data-reply>
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.8l-4.3-4.1a2.6 2.6 0 013.6-3.7l.7.7.7-.7a2.6 2.6 0 013.6 3.7z"/></svg>
+            回复
+          </button>
+        </article>
+      </div>
+
+      <form class="forum__form" id="forumForm">
+        <textarea id="forumText" placeholder="写下你的问题或想法，等待作者和其他团队回复…" required></textarea>
+        <div class="forum__form-foot">
+          <span class="forum__hint">文明交流，提问尽量写清场景与已有条件</span>
+          <button class="forum__send" type="submit">发布提问</button>
+        </div>
+      </form>
+    </section>
+
+    <footer class="dt-foot">
+      <div>
+        <p class="dt-foot__org">沈阳城市建设学院大学科技园 · 沈阳市浑南区</p>
+        <p>工作日 9:00–17:30 · 需求 1 个工作日内响应 · © 2026 浑南区校企融合平台</p>
+      </div>
+      <button class="dt-foot__top" type="button" id="toTop">
+        回到顶部
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.5V3.6M4.2 7.4L8 3.6l3.8 3.8"/></svg>
+      </button>
+    </footer>
+  </div>
+
+</main>
+
+<div class="toast" id="toast" role="status">
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;flex:none"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script src="config.js"></script>
+<script src="api-bridge.js"></script>
+<script>
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+  /* ---------- toast ---------- */
+  var toastEl = $('#toast'), toastTimer;
+  function toast(msg, ms) {
+    $('#toastText').textContent = msg;
+    toastEl.classList.add('is-on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('is-on'); }, ms || 2600);
+  }
+
+  /* ---------- 头图切换 ---------- */
+  var heroImg = $('#heroImg'), heroIdx = $('#heroIdx'), thumbs = $$('.dt-thumb');
+  thumbs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      heroImg.src = t.dataset.src;
+      heroIdx.textContent = (i + 1) + ' / ' + thumbs.length;
+      thumbs.forEach(function (x) { x.classList.toggle('is-on', x === t); });
+    });
+  });
+
+  /* ---------- 点赞：独立状态与计数，写入本机 ---------- */
+  var likeBtn = $('#likeBtn'), likeCount = $('#likeCount');
+  var LIKE_BASE = 128, LIKE_KEY = 'qn_liked_' + location.pathname.split('/').pop();
+  var liked = false;
+  try { liked = localStorage.getItem(LIKE_KEY) === '1'; } catch (e) {}
+  function paintLike() {
+    likeBtn.classList.toggle('is-on', liked);
+    likeCount.textContent = LIKE_BASE + (liked ? 1 : 0);
+  }
+  paintLike();
+  likeBtn.addEventListener('click', function () {
+    liked = !liked;
+    paintLike();
+    try { localStorage.setItem(LIKE_KEY, liked ? '1' : '0'); } catch (e) {}
+    /* 同步写入点赞列表，供项目中心「点赞」视图读取 */
+    try {
+      var items = JSON.parse(localStorage.getItem('qn_liked_items')) || [];
+      var href = location.pathname.split('/').pop();
+      if (liked) {
+        if (!items.some(function (x) { return x.href === href; })) {
+          items.unshift({ title: DOC_TITLE, href: href, time: new Date().toLocaleDateString('zh-CN') });
+        }
+      } else {
+        items = items.filter(function (x) { return x.href !== href; });
+      }
+      localStorage.setItem('qn_liked_items', JSON.stringify(items));
+    } catch (e) {}
+    toast(liked ? '已点赞' : '已取消点赞');
+  });
+
+  /* ---------- 收藏：写入本机，收藏夹页读取 ---------- */
+  var favBtn = $('#favBtn'), favCount = $('#favCount'), faved = false;
+  var FAV_BASE = 46;
+  var DOC_TITLE = (document.title.split('·')[0] || '').trim() || '未命名项目';
+
+  function loadFavs() {
+    try { return JSON.parse(localStorage.getItem('qn_favs')) || []; } catch (e) { return []; }
+  }
+  if (loadFavs().some(function (f) { return f.href === location.pathname.split('/').pop(); })) {
+    faved = true;
+    favBtn.classList.add('is-on');
+  }
+  function paintFav() { favCount.textContent = FAV_BASE + (faved ? 1 : 0); }
+  paintFav();
+
+  favBtn.addEventListener('click', function () {
+    faved = !faved;
+    favBtn.classList.toggle('is-on', faved);
+    paintFav();
+    var list = loadFavs();
+    var href = location.pathname.split('/').pop();
+    if (faved) {
+      list.unshift({ title: DOC_TITLE, href: href, time: new Date().toLocaleDateString('zh-CN') });
+      toast('已加入收藏夹');
+    } else {
+      list = list.filter(function (f) { return f.href !== href; });
+      toast('已取消收藏');
+    }
+    try { localStorage.setItem('qn_favs', JSON.stringify(list)); } catch (e) {}
+  });
+
+  /* ---------- 分享 ---------- */
+  $('#shareBtn').addEventListener('click', function () {
+    var url = location.href;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast('链接已复制'); }, function () { toast('复制失败，请手动复制地址栏'); });
+    } else { toast('复制失败，请手动复制地址栏'); }
+  });
+
+  /* ---------- 联系方式：读取编辑页发布数据，点击展开查看 ---------- */
+  (function () {
+    var btn = $('#contactBtn'), pop = $('#contactPop'), list = $('#contactPopList');
+    var SAMPLE = [
+      { label: '微信', value: 'hnxqrh_2026' },
+      { label: '电话', value: '138-0000-0000' },
+      { label: '飞书/钉钉', value: '浑南校企对接群' }
+    ];
+    function readPublished() {
+      var best = null;
+      ['qn_publish_demand', 'qn_publish_project'].forEach(function (k) {
+        try {
+          var d = JSON.parse(localStorage.getItem(k) || 'null');
+          if (d && (!best || (d.at || 0) > (best.at || 0))) best = d;
+        } catch (e) {}
+      });
+      return best;
+    }
+    var pub = readPublished();
+    var contacts = pub && Array.isArray(pub.contacts) && pub.contacts.length ? pub.contacts : SAMPLE;
+    contacts.forEach(function (c) {
+      var row = document.createElement('div');
+      row.className = 'contact-pop__row';
+      var label = document.createElement('span');
+      label.textContent = c.label || '联系';
+      var val = document.createElement('b');
+      val.textContent = c.value || '—';
+      val.title = '点击复制';
+      val.addEventListener('click', function () {
+        var text = (c.label || '') + '：' + (c.value || '');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { toast('已复制：' + text); }, function () { toast('复制失败'); });
+        } else { toast('复制失败，请手动复制'); }
+      });
+      row.appendChild(label);
+      row.appendChild(val);
+      list.appendChild(row);
+    });
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var show = pop.hidden;
+      pop.hidden = !show;
+      btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) {
+        pop.hidden = true;
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    });
+  })();
+
+  /* ---------- 认领（相关项目卡片） ---------- */
+  function join() { toast('已提交认领意向，对接人会在 1 个工作日内联系你', 3200); }
+  $$('[data-join]').forEach(function (b) { b.addEventListener('click', join); });
+
+  /* ---------- 顶部提问：滑到页面底部的论坛交流 ---------- */
+  $('#askTopBtn').addEventListener('click', function () {
+    var forum = $('#forum');
+    if (forum) forum.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  /* ---------- 论坛交流：发布提问（本机即时展示） ---------- */
+  var forumList = $('#forumList'), forumForm = $('#forumForm'), forumText = $('#forumText');
+  function refreshForumCount() {
+    $('#forumCount').textContent = forumList.children.length + ' 条讨论';
+  }
+  var replyIcon = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 12.8l-4.3-4.1a2.6 2.6 0 013.6-3.7l.7.7.7-.7a2.6 2.6 0 013.6 3.7z"/></svg>';
+  function focusForm() {
+    forumText.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    window.setTimeout(function () { forumText.focus(); }, 320);
+  }
+  $$('[data-reply]').forEach(function (btn) { btn.addEventListener('click', focusForm); });
+
+  forumForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = (forumText.value || '').trim();
+    if (!v) { toast('请先写下提问内容'); return; }
+    var item = document.createElement('article');
+    item.className = 'forum__item';
+    item.innerHTML = '<div class="forum__meta"><span class="forum__avatar">我</span><span class="forum__who">我</span><span>· 刚刚</span></div><p class="forum__tx"></p><button class="forum__act" type="button" data-reply>' + replyIcon + '回复</button>';
+    item.querySelector('.forum__tx').textContent = v;
+    item.querySelector('[data-reply]').addEventListener('click', focusForm);
+    forumList.appendChild(item);
+    forumText.value = '';
+    refreshForumCount();
+    toast('提问已发布');
+  });
+  refreshForumCount();
+
+  /* ---------- 吸顶导航：点击滚动 + 滚动高亮 ---------- */
+  var tabs = $$('.dt-tab');
+  var secs = tabs.map(function (t) { return document.getElementById(t.dataset.target); });
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () {
+      var el = document.getElementById(t.dataset.target);
+      if (!el) return;
+      var y = el.getBoundingClientRect().top + window.scrollY - 132;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    });
+  });
+
+  function spy() {
+    var pos = window.scrollY + 170, cur = 0;
+    secs.forEach(function (s, i) { if (s && s.offsetTop <= pos) cur = i; });
+    tabs.forEach(function (t, i) { t.classList.toggle('is-on', i === cur); });
+  }
+  window.addEventListener('scroll', spy, { passive: true });
+  window.addEventListener('resize', spy);
+
+  /* ---------- 场景轮播 ---------- */
+  var track = $('#sceneTrack'), dots = $$('#sceneDots .scene__dot'), si = 0;
+  function goScene(n) {
+    si = (n + dots.length) % dots.length;
+    track.style.transform = 'translateX(' + (-si * 100) + '%)';
+    dots.forEach(function (d, i) { d.classList.toggle('is-on', i === si); });
+  }
+  $('#scenePrev').addEventListener('click', function () { goScene(si - 1); });
+  $('#sceneNext').addEventListener('click', function () { goScene(si + 1); });
+  dots.forEach(function (d, i) { d.addEventListener('click', function () { goScene(i); }); });
+
+  /* ---------- 回到顶部 ---------- */
+  $('#toTop').addEventListener('click', function () {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
