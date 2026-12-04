@@ -15,10 +15,13 @@
 
   var API_BASE = window.HUNNAN_API_BASE || '';
   try { API_BASE = API_BASE || localStorage.getItem('qn_api_base') || ''; } catch (e) {}
+  var SHARECODE = window.HUNNAN_SHARECODE || '';
   var PREFIX = '/api/v1';
 
   function apiUrl(path) {
-    return API_BASE.replace(/\/$/, '') + PREFIX + path;
+    var url = API_BASE.replace(/\/$/, '') + PREFIX + path;
+    if (SHARECODE) url += (url.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(SHARECODE);
+    return url;
   }
 
   function esc(value) {
